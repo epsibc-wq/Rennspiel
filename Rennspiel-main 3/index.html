@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="author" content="epsimc">
+<title>RENNSPIEL — made by epsimc</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ============ BOOT ============ -->
+<section id="scr-boot" class="screen">
+  <div class="boot-box">
+    <div class="title-big">RENNSPIEL</div>
+    <div class="boot-bar"><div id="boot-fill"></div></div>
+    <div id="boot-msg" class="dim">Lademotor…</div>
+  </div>
+</section>
+
+<!-- ============ HAUPTMENÜ ============ -->
+<section id="scr-main" class="screen" hidden>
+  <div class="menu-wrap">
+    <div class="title-big">RENNSPIEL</div>
+    <div class="subtitle dim">made by epsimc</div>
+    <div class="menu-btns">
+      <button id="btn-sp" class="btn primary">SINGLEPLAYER</button>
+      <button id="btn-mp" class="btn primary alt">MULTIPLAYER</button>
+      <button id="btn-garage" class="btn">GARAGE &amp; AUTO</button>
+      <button id="btn-tracks" class="btn">STRECKEN</button>
+      <button id="btn-settings" class="btn">EINSTELLUNGEN</button>
+    </div>
+    <div class="profile-bar">
+      <label class="dim" for="inp-name">Fahrername</label>
+      <input id="inp-name" type="text" maxlength="18" autocomplete="off">
+      <div class="stats-chips">
+        <span class="chip">Credits: <b id="chip-credits">0</b></span>
+        <span class="chip">Siege: <b id="chip-wins">0</b></span>
+        <span class="chip">Rennen: <b id="chip-races">0</b></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SINGLEPLAYER ============ -->
+<section id="scr-sp" class="screen" hidden>
+  <div class="panel">
+    <h2>SINGLEPLAYER</h2>
+    <div class="card">
+      <h3>Strecke</h3>
+      <div id="sp-track-list" class="track-list"></div>
+    </div>
+    <div class="card">
+      <h3>Rennen</h3>
+      <div class="row"><label>Runden</label><div class="ctl"><input id="sp-laps" type="range" min="1" max="5" step="1"><span id="sp-laps-val" class="val"></span></div></div>
+      <div class="row"><label>Bots</label><div class="ctl"><input id="sp-bots" type="range" min="0" max="15" step="1"><span id="sp-bots-val" class="val"></span></div></div>
+      <div class="row"><label>Bot-Stärke</label><div class="ctl"><select id="sp-skill">
+        <option value="anfaenger">Anfänger</option>
+        <option value="fahrer" selected>Fahrer</option>
+        <option value="profi">Profi</option>
+        <option value="legende">Legende</option>
+      </select></div></div>
+    </div>
+    <div class="btn-row">
+      <button id="sp-start" class="btn primary big">LOSFAHREN</button>
+      <button class="btn back" data-back="main">ZURÜCK</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MULTIPLAYER ============ -->
+<section id="scr-mp" class="screen" hidden>
+  <div class="panel">
+    <h2>MULTIPLAYER</h2>
+    <p class="dim note">Zu-II-Kämpfe über WebRTC (PeerJS-Cloud). Beide Spieler brauchen Internet. Erstelle einen Raum und gib den Code deinem Gegner — oder tritt einem bei.</p>
+    <div class="card">
+      <h3>Raum erstellen (Host)</h3>
+      <div class="row"><label>Strecke</label><div class="ctl"><select id="mp-track"></select></div></div>
+      <div class="row"><label>Runden</label><div class="ctl"><input id="mp-laps" type="range" min="1" max="5" step="1"><span id="mp-laps-val" class="val"></span></div></div>
+      <div class="row"><label>Bots im Rennen</label><div class="ctl"><input id="mp-bots" type="range" min="0" max="15" step="1"><span id="mp-bots-val" class="val"></span></div></div>
+      <div class="row"><label>Bot-Stärke</label><div class="ctl"><select id="mp-skill">
+        <option value="anfaenger">Anfänger</option>
+        <option value="fahrer" selected>Fahrer</option>
+        <option value="profi">Profi</option>
+        <option value="legende">Legende</option>
+      </select></div></div>
+      <div class="btn-row"><button id="mp-host" class="btn primary">RAUM ERSTELLEN</button></div>
+    </div>
+    <div class="card">
+      <h3>Raum beitreten (Gast)</h3>
+      <div class="row"><label>Code</label><div class="ctl"><input id="mp-code" type="text" maxlength="8" placeholder="z. B. K7QF" autocomplete="off"></div></div>
+      <div class="btn-row"><button id="mp-join" class="btn">BEITRETEN</button></div>
+    </div>
+    <div class="btn-row"><button class="btn back" data-back="main">ZURÜCK</button></div>
+  </div>
+</section>
+
+<!-- ============ WARTEBILDSCHIRM ============ -->
+<section id="scr-wait" class="screen" hidden>
+  <div class="panel wait-panel">
+    <h2 id="wait-title">WARTE auf Gegenspieler…</h2>
+    <div id="wait-code-box" class="code-box">
+      <div class="dim">Raum-Code</div>
+      <div id="wait-code" class="code">----</div>
+      <button id="wait-copy" class="btn small">KOPIEREN</button>
+    </div>
+    <div id="wait-status" class="wait-status"><span class="pulse"></span> Suche Gegner…</div>
+    <div id="wait-opts" class="card">
+      <h3>Optionen (Host)</h3>
+      <div class="row"><label>Strecke</label><div class="ctl"><select id="wait-track"></select></div></div>
+      <div class="row"><label>Runden</label><div class="ctl"><input id="wait-laps" type="range" min="1" max="5" step="1"><span id="wait-laps-val" class="val"></span></div></div>
+      <div class="row"><label>Bots</label><div class="ctl"><input id="wait-bots" type="range" min="0" max="15" step="1"><span id="wait-bots-val" class="val"></span></div></div>
+      <div class="row"><label>Bot-Stärke</label><div class="ctl"><select id="wait-skill">
+        <option value="anfaenger">Anfänger</option>
+        <option value="fahrer" selected>Fahrer</option>
+        <option value="profi">Profi</option>
+        <option value="legende">Legende</option>
+      </select></div></div>
+    </div>
+    <div class="btn-row"><button id="wait-cancel" class="btn back">ABBRECHEN</button></div>
+  </div>
+</section>
+
+<!-- ============ GARAGE ============ -->
+<section id="scr-garage" class="screen" hidden>
+  <div class="panel wide">
+    <h2>GARAGE</h2>
+    <div class="garage-grid">
+      <div class="garage-preview">
+        <canvas id="garage-canvas"></canvas>
+        <div id="garage-carname" class="carname"></div>
+      </div>
+      <div class="garage-side">
+        <div class="card">
+          <h3>Autos <span class="dim small">(Credits: <b id="garage-credits">0</b>)</span></h3>
+          <div id="car-list" class="car-list"></div>
+        </div>
+        <div class="card">
+          <h3>Umbauer</h3>
+          <div class="row"><label>Lackierung</label><div class="ctl"><input id="cfg-hue" type="range" min="0" max="360" step="1"><span id="cfg-hue-chip" class="swatch"></span></div></div>
+          <div class="row"><label>Akzent / Felgen</label><div class="ctl"><input id="cfg-accent" type="color" value="#00e0ff"></div></div>
+          <div class="row"><label>Fahrwerk (Tieferlegung)</label><div class="ctl"><input id="cfg-ride" type="range" min="0" max="100" step="1"><span id="cfg-ride-val" class="val"></span></div></div>
+          <div class="row"><label>Reifengröße</label><div class="ctl"><input id="cfg-wheel" type="range" min="80" max="125" step="1"><span id="cfg-wheel-val" class="val"></span></div></div>
+          <div class="row"><label>Heckflügel</label><div class="ctl"><label class="switch"><input id="cfg-spoiler" type="checkbox"><span class="slider-t"></span></label></div></div>
+          <div class="row"><label>Bodenlicht</label><div class="ctl"><label class="switch"><input id="cfg-glow" type="checkbox"><span class="slider-t"></span></label><input id="cfg-glow-hue" type="range" min="0" max="360" step="1"><span id="cfg-glow-chip" class="swatch"></span></div></div>
+          <div class="row"><label>Verglasung</label><div class="ctl"><input id="cfg-glass" type="range" min="0" max="100" step="1"></div></div>
+        </div>
+        <div class="card">
+          <h3>Werte</h3>
+          <div id="stat-bars"></div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row"><button id="garage-done" class="btn primary big">FERTIG</button><button class="btn back" data-back="main">ZURÜCK</button></div>
+  </div>
+</section>
+
+<!-- ============ STRECKEN ============ -->
+<section id="scr-tracks" class="screen" hidden>
+  <div class="panel">
+    <h2>STRECKEN</h2>
+    <div id="track-list" class="track-list big"></div>
+    <div class="btn-row"><button class="btn back" data-back="main">ZURÜCK</button></div>
+  </div>
+</section>
+
+<!-- ============ EINSTELLUNGEN ============ -->
+<section id="scr-settings" class="screen" hidden>
+  <div class="panel">
+    <h2>EINSTELLUNGEN</h2>
+    <div class="card">
+      <h3>Grafik</h3>
+      <div class="row"><label>Preset</label><div class="ctl"><select id="set-quality">
+        <option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch" selected>Hoch</option>
+      </select></div></div>
+      <div class="row"><label>Planare Spiegelungen</label><div class="ctl"><label class="switch"><input id="set-reflect" type="checkbox"><span class="slider-t"></span></label></div></div>
+      <div class="row"><label>Volumetric Fog</label><div class="ctl"><label class="switch"><input id="set-fog" type="checkbox"><span class="slider-t"></span></label><input id="set-fog-density" type="range" min="20" max="200" step="1"><span id="set-fog-val" class="val"></span></div></div>
+      <div class="row"><label>Bloom (Emissive Glow)</label><div class="ctl"><label class="switch"><input id="set-bloom" type="checkbox"><span class="slider-t"></span></label></div></div>
+      <div class="row"><label>Motion Blur</label><div class="ctl"><input id="set-blur" type="range" min="0" max="100" step="1"><span id="set-blur-val" class="val"></span></div></div>
+      <div class="row"><label>Color Grading</label><div class="ctl"><select id="set-grading">
+        <option value="neutral">Neutral</option><option value="warm">Warm</option><option value="kalt">Kalt</option>
+        <option value="cinematic" selected>Cinematic</option><option value="neon">Neon</option>
+      </select></div></div>
+      <div class="row"><label>Schatten</label><div class="ctl"><label class="switch"><input id="set-shadows" type="checkbox"><span class="slider-t"></span></label></div></div>
+      <div class="row"><label>Sichtfeld (FOV)</label><div class="ctl"><input id="set-fov" type="range" min="60" max="95" step="1"><span id="set-fov-val" class="val"></span></div></div>
+    </div>
+    <div class="card">
+      <h3>Audio</h3>
+      <div class="row"><label>Lautstärke</label><div class="ctl"><input id="set-volume" type="range" min="0" max="100" step="1"><span id="set-volume-val" class="val"></span></div></div>
+      <div class="row"><label>Motor-Sound</label><div class="ctl"><label class="switch"><input id="set-engine" type="checkbox"><span class="slider-t"></span></label></div></div>
+    </div>
+    <div class="card">
+      <h3>Steuerung</h3>
+      <p class="dim note">Tastatur: <b>W/↑</b> Gas · <b>S/↓</b> Bremse/Rückwärts · <b>A/D oder ←/→</b> Lenken · <b>Leertaste</b> Drift-Handbremse · <b>R</b> Neustart · <b>Esc</b> Menü.<br>Auf Touch-Geräten erscheinen Bildschirtasten.</p>
+    </div>
+    <div class="btn-row"><button id="settings-done" class="btn primary big">FERTIG</button><button class="btn back" data-back="main">ZURÜCK</button></div>
+  </div>
+</section>
+
+<!-- ============ ERGEBNIS ============ -->
+<section id="scr-results" class="screen" hidden>
+  <div class="panel">
+    <h2 id="res-title">ERGEBNIS</h2>
+    <div id="res-table" class="res-table"></div>
+    <div id="res-rewards" class="res-rewards"></div>
+    <div class="btn-row">
+      <button id="res-again" class="btn primary big">NOCHMAL</button>
+      <button id="res-garage" class="btn">GARAGE</button>
+      <button id="res-menu" class="btn back">MENÜ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HUD ============ -->
+<div id="hud" hidden>
+  <div id="hud-top">
+    <div id="hud-pos">P1<span class="dim small">/8</span></div>
+    <div id="hud-lap">RUNDE 1/3</div>
+    <div id="hud-time">0:00.0</div>
+  </div>
+  <div id="hud-bottom">
+    <div id="hud-speed"><span id="hud-speed-val">0</span><span class="unit">km/h</span></div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+  </div>
+  <div id="hud-best" class="dim">Beste Runde: --</div>
+  <div id="countdown" hidden><span id="countdown-text">3</span></div>
+  <div id="touch-controls" hidden>
+    <div class="tc-left">
+      <button id="tc-left" class="tc-btn">◀</button>
+      <button id="tc-right" class="tc-btn">▶</button>
+    </div>
+    <div class="tc-right">
+      <button id="tc-brake" class="tc-btn">BRE</button>
+      <button id="tc-gas" class="tc-btn gas">GAS</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<footer id="credit-foot">made by epsimc</footer>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/world.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/race.js"></script>
+<script src="js/net.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
