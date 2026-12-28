@@ -27,7 +27,7 @@ Zeiten und Podest-Plätze geben **Credits** → bessere Autos kaufen. Profil + E
 
 ## Technik
 
-Prozedurale Geometrie & Instancing · PBR-Materials (`MeshStandardMaterial`) · planare Spiegelung (Render-Target-Mirror) · Emissive-Lighting + Bloom · Volumetric-Fog-Anmutung (FogExp2 + additive Lichtkegel) · Motion Blur + Color-Grading als Composite-Pass · Planar-Reflexion · adaptive Qualität.
+Prozedurale Geometrie & Instancing · PBR-Materials (`MeshStandardMaterial`/`MeshPhysicalMaterial` mit Clearcoat) · **prozedurale Textur-Bibliothek** (`js/textures.js`, alles Canvas-generiert ohne externe Assets): Asphalt mit Korn/Flicken/Rissen/Reifenspuren, Baum-Rinde, Blatt-Speckle, Fassaden mit emissiven Fenstern, Fels, Carbon-Woven, Reifenlauffläche, Startnummern-Decals + „made by epsimc“-Schriftzug, Sponsor-Banner, Wolken · planare Spiegelung (Render-Target-Mirror) · Emissive-Lighting + Bloom · Volumetric-Fog-Anmutung (FogExp2 + additive Lichtkegel + Bodennebel) · Motion Blur + Color-Grading als Composite-Pass · adaptive Qualität.
 
 ## Steuerung
 

@@ -32,10 +32,15 @@ G.buildCarMesh = function (typeId, cfg) {
   const group = new THREE.Group();
   const bodyGroup = new THREE.Group();
   group.add(bodyGroup);
-  const paint = new THREE.MeshStandardMaterial({ color: hslColor(cfg.hue, 0.72, 0.5), metalness: 0.78, roughness: 0.28, envMapIntensity: 1.3 });
+  const paint = new THREE.MeshPhysicalMaterial({
+    color: hslColor(cfg.hue, 0.72, 0.5), metalness: 0.78, roughness: 0.28,
+    roughnessMap: TEX.flake(), clearcoat: 1.0, clearcoatRoughness: 0.08, envMapIntensity: 1.35
+  });
   const accentMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.accent || '#00e0ff'), metalness: 0.6, roughness: 0.35, emissive: new THREE.Color(cfg.accent || '#00e0ff'), emissiveIntensity: 0.25 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a0f18, metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.55 + (cfg.glass ?? 55) / 100 * 0.4, envMapIntensity: 1.6 });
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.95 });
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0a0f18, metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.55 + (cfg.glass ?? 55) / 100 * 0.4, envMapIntensity: 1.6, clearcoat: 1 });
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.tread(), bumpMap: TEX.tread(), bumpScale: 0.03, roughness: 0.95 });
+  const carbonMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.carbon(), roughness: 0.5, metalness: 0.3 });
+  const chromeMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 1, roughness: 0.22, envMapIntensity: 1.4 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff6e0, emissiveIntensity: 2.6 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x110000, emissive: 0xff2233, emissiveIntensity: 1.8 });
 
@@ -120,6 +125,39 @@ G.buildCarMesh = function (typeId, cfg) {
       bodyGroup.add(tl);
     }
   }
+  /* detail package: mirrors, splitter, diffuser, exhaust, antenna, decals, contact shadow */
+  const halfWBody = t.cls === 'formula' ? 0.42 : W / 2;
+  const num = (typeId.charCodeAt(0) * 7 + typeId.length * 13) % 89 + 1;
+  for (const side of [1, -1]) {
+    const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.05), carbonMat);
+    stalk.position.set(side * (halfWBody + 0.12), 0.98, 0.72); bodyGroup.add(stalk);
+    const mirror = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.24), paint);
+    mirror.position.set(side * (halfWBody + 0.22), 1.02, 0.72); bodyGroup.add(mirror);
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshStandardMaterial({
+      map: TEX.decal(num, cfg.accent || '#00e0ff'), transparent: true, roughness: 0.4, metalness: 0.2,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+    }));
+    decal.position.set(side * (halfWBody + 0.015), 0.7, -0.1);
+    decal.rotation.y = side * Math.PI / 2;
+    bodyGroup.add(decal);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.34, 8), chromeMat);
+    pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(side * 0.26, 0.4, -L / 2 - 0.06); bodyGroup.add(pipe);
+  }
+  const splitter = new THREE.Mesh(new THREE.BoxGeometry(t.cls === 'formula' ? 1.7 : W * 0.94, 0.06, 0.55), carbonMat);
+  splitter.position.set(0, 0.24, L / 2 - 0.02); bodyGroup.add(splitter);
+  const diffuser = new THREE.Mesh(new THREE.BoxGeometry(t.cls === 'formula' ? 1.3 : W * 0.8, 0.18, 0.5), carbonMat);
+  diffuser.position.set(0, 0.28, -L / 2 + 0.08); bodyGroup.add(diffuser);
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.5, 5), chromeMat);
+  antenna.position.set(halfWBody * 0.5, 1.35, -L * 0.18); bodyGroup.add(antenna);
+  /* contact shadow (grounded even without shadow maps) */
+  const ao = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.8, L * 1.25), new THREE.MeshBasicMaterial({
+    map: TEX.shadowBlob(), transparent: true, opacity: 0.45, depthWrite: false
+  }));
+  ao.rotation.x = -Math.PI / 2;
+  ao.position.y = 0.02;
+  ao.renderOrder = 1;
+  group.add(ao);
   /* underglow */
   let glowMesh = null;
   if (cfg.glow) {
