@@ -3,7 +3,7 @@
 (function () {
   const MODELS = {
     nsx:     { file: 'models/nsx.glb',     rotY: 0,   len: 4.5 },
-    rrsport: { file: 'models/rrsport.glb', rotY: 0,   len: 4.8 },
+    rrsport: { file: 'models/rrsport.glb', rotY: Math.PI, len: 4.8 },
     r8lms:   { file: 'models/r8lms.glb',   rotY: 0,   len: 4.5 },
     c44:     { file: 'models/c44.glb',     rotY: 0,   len: 4.4 },
     gtr:     { file: 'models/gtr.glb',     rotY: 0,   len: 4.7 }
@@ -64,7 +64,12 @@
   };
 
   G.preloadCarModels = function (ids) {
-    return (ids || Object.keys(MODELS)).reduce((p, id) => p.then(() => G.loadCarModel(id).catch(() => null)), Promise.resolve());
+    // Dev-/Schwachgerät-Filter: ?only=nsx lädt genau EIN Modell (Tests + langsame Geräte)
+    let only = null;
+    try { only = new URLSearchParams(location.search).get('only'); } catch (e) {}
+    let list = ids || Object.keys(MODELS);
+    if (only && MODELS[only]) list = [only];
+    return list.reduce((p, id) => p.then(() => G.loadCarModel(id).catch(() => null)), Promise.resolve());
   };
 
   /* Model-Instanz im Format des prozeduralen Builders: {group, bodyGroup, wheels, paint, tailMat, ...} */
@@ -84,15 +89,18 @@
       };
       o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
     });
-    // Lack-Färbung aus Garage-Slidern
-    if (paintMats.length && cfg.hue != null) {
+    // Lack-Färbung NUR wenn der Nutzer sie selbst gewählt hat (Garage-Slider setzt cfg.custom) —
+    // Serien-Farbeitation der GLB-Modelle bleibt sonst erhalten ("Design-Fehler" vermieden)
+    if (paintMats.length && cfg.custom && cfg.hue != null) {
       const col = hslColor(cfg.hue, 0.62, 0.52);
       paintMats.forEach(mm => { mm.color = col.clone(); mm.needsUpdate = true; });
     }
     const bodyGroup = new THREE.Group();
     bodyGroup.add(root);
     group.add(bodyGroup);
-    const wheels = e.wheels.slice();
+    // GLB-Räder bewusst NICHT rotieren: deren Pivot ist unbekannt, Drehen um den falschen
+    // Ursprung lässt Räder davonfliegen ("Design-Fehler") — stehende Räder sehen gut aus
+    const wheels = [];
     const stubMat = () => ({ transparent: true, opacity: 1, color: new THREE.Color(0x111111), emissive: new THREE.Color(0x000000), emissiveIntensity: 1, metalness: 0, roughness: 0.4, depthWrite: true, needsUpdate: false });
     return {
       group, bodyGroup, wheels,

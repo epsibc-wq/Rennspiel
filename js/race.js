@@ -299,6 +299,12 @@ const Race = {
     const skill = G.SKILLS[this.skillKey];
     const ai = car.ai;
     const now = performance.now() / 1000;
+    // Festgefahren-Erkennung: wenn das Auto länger als ~2s kaum vorwärts kommt,
+    // kurz rückwärts aus der Patsche, danach neue Linie (Bots "fahren manchmal" fest)
+    ai.lowT = clamp((ai.lowT || 0) + (Math.abs(this.vLongOf(car)) < 2 ? dt : -dt * 2), 0, 6);
+    ai.revT = ai.revT || 0;
+    if (ai.lowT > 2.2) { ai.revT = 0.9; ai.lowT = 0; ai.offset = (Math.random() - 0.5) * (td.halfW - 3); ai.phase = Math.random() * 6.28; }
+    if (ai.revT > 0) { ai.revT -= dt; return { thr: 0, brk: 1, str: 0, hb: true }; }
     let best = 1e9, bi = car.lastIdx;
     for (let o = -30; o <= 45; o++) {
       const i = ((car.lastIdx + o) % N + N) % N;
@@ -376,6 +382,9 @@ const Race = {
         a.vx -= tx * scr; a.vz -= tz * scr;
         b.vx += tx * scr; b.vz += tz * scr;
         if ((a.isPlayer || b.isPlayer) && imp > 5) { AudioSys.impact(clamp(imp / 22, 0.1, 1)); this.shake = Math.min(1, this.shake + imp / 26); }
+        // Bots nach Zusammenstoß auseinanderführen: Linie neu wählen, damit sie sich nicht
+        // gegenseitig blockieren ("Bots fahren manchmal")
+        for (const c of [a, b]) if (!c.isPlayer && c.ai) { c.ai.offset += (Math.random() - 0.5) * 1.6; c.ai.lowT = 0; }
       }
     }
   },
