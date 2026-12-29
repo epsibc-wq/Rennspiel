@@ -83,22 +83,43 @@
             g.attributes.position.needsUpdate = true;
           }
         });
+      }
+      /* Drehende Räder für ALLE Modelle: Achs-Positionen aus der Geometrie erkennen (seitliche
+         Extrempunkte unten) und dort synthetische Räder aufsetzen — die Modell-Räder drehen
+         nämlich nie (Pivot unbekannt bzw. in der Karosserie eingebaut) */
+      const wheelGroups = [];
+      {
+        root.updateMatrixWorld(true);
+        const box2 = new THREE.Box3().setFromObject(root);
+        const s2 = new THREE.Vector3(); box2.getSize(s2);
+        const halfX = s2.x / 2, sY = s2.y;
+        const latZ = [], latY = [];
+        const vv = new THREE.Vector3();
+        root.traverse(o => {
+          if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || o.visible === false) return;
+          const p = o.geometry.attributes.position;
+          for (let i = 0; i < p.count; i += 5) {
+            vv.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+            if (Math.abs(vv.x) > halfX * 0.8 && vv.y > 0.02 && vv.y < sY * 0.6) { latZ.push(vv.z); latY.push(vv.y); }
+          }
+        });
+        const mean = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : 0;
+        const frontZ = latZ.filter(z => z > 0.2), rearZ = latZ.filter(z => z < -0.2);
+        const fz = frontZ.length > 40 ? mean(frontZ) : s2.z * 0.31;
+        const rz = rearZ.length > 40 ? mean(rearZ) : -s2.z * 0.31;
+        const R = Math.max(0.24, Math.min(0.5, mean(latY) || 0.34));
+        const xPos = Math.max(0.5, halfX - 0.13);
         const tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.9 });
         const rimMat = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 1, roughness: 0.3 });
-        for (const sx of [1, -1]) for (const sz of [1, -1]) {
-          const wg = new THREE.Group(); wg.position.set(sx * 0.8, 0.34, sz * 1.42); holder.add(wg);
-          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 28), tireMat); t.rotation.z = Math.PI / 2; wg.add(t);
-          const r = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 20), rimMat); r.rotation.z = Math.PI / 2; wg.add(r);
+        for (const sx of [1, -1]) for (const zz of [fz, rz]) {
+          const wg = new THREE.Group(); wg.name = 'wheelSyn'; wg.position.set(sx * xPos, R, zz); holder.add(wg);
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.26, 26), tireMat); t.rotation.z = Math.PI / 2; wg.add(t);
+          const r = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.62, R * 0.62, 0.28, 18), rimMat); r.rotation.z = Math.PI / 2; wg.add(r);
+          wheelGroups.push(wg);
         }
       }
-      const wheels = [];
-      holder.traverse(o => {
-        if (o.isMesh) {
-          o.castShadow = true;
-          const nm = ((o.name || '') + '|' + ((o.parent && o.parent.name) || '')).toLowerCase();
-          if (/wheel|rim|reifen|felge|tire|pneu/.test(nm)) wheels.push(o);
-        }
-      });
+      const wheels = wheelGroups;
+      root.traverse(o => { if (o.isMesh) o.castShadow = true; });
       const entry = { root: holder, wheels, template: holder };
       G.carModels[id] = entry;
       return entry;
@@ -140,9 +161,9 @@
     const bodyGroup = new THREE.Group();
     bodyGroup.add(root);
     group.add(bodyGroup);
-    // GLB-Räder bewusst NICHT rotieren: deren Pivot ist unbekannt, Drehen um den falschen
-    // Ursprung lässt Räder davonfliegen ("Design-Fehler") — stehende Räder sehen gut aus
+    // Synthetische Räder (drehend): in loadCarModel an erkannten Achs-Positionen angehängt
     const wheels = [];
+    root.traverse(o => { if (o.name === 'wheelSyn') wheels.push(o); });
     const stubMat = () => ({ transparent: true, opacity: 1, color: new THREE.Color(0x111111), emissive: new THREE.Color(0x000000), emissiveIntensity: 1, metalness: 0, roughness: 0.4, depthWrite: true, needsUpdate: false });
     return {
       group, bodyGroup, wheels,
