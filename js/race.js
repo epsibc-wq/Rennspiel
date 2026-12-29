@@ -58,7 +58,8 @@ const Race = {
     if (roster) roster.forEach(r => entries.push({ name: r.name, typeId: r.typeId, cfg: r.cfg, slot: r.slot, isPlayer: r.slot === opts.youSlot }));
     else if (this.mode !== 'demo') entries.push({ name: G.profile.name || 'DU', typeId: G.profile.car, cfg: carCfgOf(G.profile.car), slot: 0, isPlayer: true });
     for (let i = 0; i < nBots; i++) {
-      const type = G.CAR_TYPES[randInt(0, Math.min(G.CAR_TYPES.length - 1, 1 + Math.floor(i / 3)))];
+      const own = G.CAR_TYPES.filter(c => c.model), base = G.CAR_TYPES.filter(c => !c.model);
+      const type = own[i] || base[randInt(0, Math.min(base.length - 1, 1 + Math.floor(i / 3)))];
       entries.push({ name: BOT_NAMES[i % BOT_NAMES.length], typeId: type.id, cfg: Object.assign(defaultCarCfg(), { hue: (i * 47 + 5) % 360, accent: ['#ffffff', '#ffc23d', '#ff2d78', '#00e0ff'][i % 4], spoiler: i % 3 === 0 }), slot: 100 + i, isBot: true });
     }
     // grid: player/roster at front rows, alternating left/right; bots behind
@@ -66,13 +67,11 @@ const Race = {
     const spacing = Math.max(4, 220 / this.track.N); // sample spacing ~2.2m → rows behind start
     entries.forEach((e, i) => {
       const row = Math.floor(i / 2), col = i % 2;
-      const back = 10 + row * 8.5 + (col ? 1.6 : 0); // versetztes Boxergitter: 2 pro Reihe, Reihen versetzt
+      const back = 8 + row * 7;
       const s = this.track.at(-back);
       const nx = -s.tz, nz = s.tx;
-      const lat = (col ? 1 : -1) * 4.2;
+      const lat = (col ? 1 : -1) * 3.4;
       const car = this.makeCar(e, s.x + nx * lat, s.z + nz * lat);
-      car.y = s.y || 0;
-      car.mesh.group.position.y = s.y || 0; // Startauf der Höhe: kein 87-m-Sprung beim GO
       this.cars.push(car);
       if (e.isPlayer) this.player = car;
     });
@@ -97,7 +96,6 @@ const Race = {
       lastIdx: 0, prog: 0, lapDone: 0, lapStart: 0, bestLap: null, gridCrossed: false, isGuestCar: !!(entry.slot === 1 && this.mode === 'mp-host'),
       finished: false, finishTime: null, pos: 1,
       stats: { top: base.top, accel: base.accel, grip: base.grip, brake: base.brake },
-      foot: { L: G.carType(typeId).cls === 'formula' ? 5.6 : (G.carType(typeId).cls === 'hyper' ? 4.7 : (G.carType(typeId).cls === 'muscle' ? 5.0 : 4.5)), W: G.carType(typeId).cls === 'formula' ? 1.8 : 2.0 },
       ai: { phase: Math.random() * TAU, offset: 0, pace: rand(0.96, 1.03) },
       snap: null // for remote interpolation
     };
@@ -238,15 +236,13 @@ const Race = {
     let vLat = car.vx * rx + car.vz * rz;
     // engine / brake
     let acc = 0;
-    if (inp.thr > 0) acc += s.accel * inp.thr * (1 - clamp(Math.max(vLong, 0) / s.top, 0, 1) ** 2 * 0.985);
+    if (inp.thr > 0) acc += s.accel * inp.thr * (1 - clamp(Math.max(vLong, 0) / s.top, 0, 1) * 0.92);
     if (inp.brk > 0) {
       if (vLong > 0.6) acc -= s.brake * inp.brk;
       else acc -= s.accel * 0.45 * inp.brk; // rückwärts
     }
-    // drag + rolling: so abgestimmt, dass das Auto die stats.top tatsächlich erreicht
-    acc -= vLong * Math.abs(vLong) * 0.00012 + vLong * 0.004;
-    // Steigungs-Gravitation: bergab zieht es, bergauf bremst es
-    acc += -9.81 * (this.track.at(car.prog * this.track.total).pitch || 0) * 0.9;
+    // drag + rolling
+    acc -= vLong * Math.abs(vLong) * 0.0011 + vLong * 0.03;
     // offroad
     const td = this.track;
     const near = td.nearest ? td.nearest(car.x, car.z) : null;
@@ -263,10 +259,10 @@ const Race = {
     const gripRate = s.grip * (inp.hb ? 0.16 : 1) * (offroad > 0.5 ? 0.6 : 1) * 6.5;
     vLat *= Math.exp(-gripRate * dt);
     // wall clamp
-    if (near && d > td.halfW + 2.2) {
+    if (near && d > td.halfW + 8) {
       const nx = (near.px - car.x) / (d || 1), nz = (near.pz - car.z) / (d || 1);
-      car.x = near.px - nx * (td.halfW + 2.15);
-      car.z = near.pz - nz * (td.halfW + 2.15);
+      car.x = near.px - nx * (td.halfW + 7.95);
+      car.z = near.pz - nz * (td.halfW + 7.95);
       const vn = car.vx * nx + car.vz * nz; // outward comp (n points to track center? near is closest sample; n from car to sample)
       // reflect outward velocity component
       const dot = car.vx * (-nx) + car.vz * (-nz);
@@ -284,12 +280,8 @@ const Race = {
     if (!isFinite(car.x) || !isFinite(car.z) || !isFinite(car.heading)) { car.x = td.at(0).x; car.z = td.at(0).z; car.vx = car.vz = 0; car.heading = 0; }
     // mesh sync
     const mg = car.mesh.group;
-    const tq = td.at(car.prog * td.total);
-    car.y = tq.y || 0; car.pitch = tq.pitch || 0;
-    mg.position.set(car.x, car.y, car.z);
-    mg.rotation.order = 'YXZ';
+    mg.position.set(car.x, 0, car.z);
     mg.rotation.y = car.heading;
-    mg.rotation.x = -Math.atan(car.pitch || 0) * 0.9;
     // wheel spin + steer visual
     const spin = vLong * dt / Math.max(0.15, car.mesh.wheelR);
     for (const w of car.mesh.wheels) { w.rotation.x += spin; }
@@ -307,12 +299,6 @@ const Race = {
     const skill = G.SKILLS[this.skillKey];
     const ai = car.ai;
     const now = performance.now() / 1000;
-    // Festgefahren-Erkennung: wenn das Auto länger als ~2s kaum vorwärts kommt,
-    // kurz rückwärts aus der Patsche, danach neue Linie (Bots "fahren manchmal" fest)
-    ai.lowT = clamp((ai.lowT || 0) + (Math.abs(this.vLongOf(car)) < 2 ? dt : -dt * 2), 0, 6);
-    ai.revT = ai.revT || 0;
-    if (ai.lowT > 2.2) { ai.revT = 0.9; ai.lowT = 0; ai.offset = (Math.random() - 0.5) * (td.halfW - 3); ai.phase = Math.random() * 6.28; }
-    if (ai.revT > 0) { ai.revT -= dt; return { thr: 0, brk: 1, str: 0, hb: true }; }
     let best = 1e9, bi = car.lastIdx;
     for (let o = -30; o <= 45; o++) {
       const i = ((car.lastIdx + o) % N + N) % N;
@@ -368,54 +354,23 @@ const Race = {
       if (a.remote && b.remote) continue;
       const dx = b.x - a.x, dz = b.z - a.z;
       const d2 = dx * dx + dz * dz;
-      const Rmax = 12; // broad-phase: längster Karosseriekörper
-      if (d2 > Rmax * Rmax || d2 < 1e-6) continue;
-      const hit = this.obbHit(a, b);
-      if (!hit) continue;
-      const nx = hit.nx, nz = hit.nz, depth = hit.depth;
-      // Positionskorrektur (gleichmverteilt, damit keine Karte durch die andere rutscht)
-      a.x -= nx * depth * 0.5; a.z -= nz * depth * 0.5;
-      b.x += nx * depth * 0.5; b.z += nz * depth * 0.5;
-      // Impuls entlang der Minimaltrenn-Achse (OBB-SAT), inkl. Tangential-Reibung
+      const R = 3.3;
+      if (d2 > R * R || d2 < 1e-6) continue;
+      const d = Math.sqrt(d2);
+      const nx = dx / d, nz = dz / d;
+      const overlap = (R - d) / 2;
+      a.x -= nx * overlap; a.z -= nz * overlap;
+      b.x += nx * overlap; b.z += nz * overlap;
+      // impulse along normal
       const avn = a.vx * nx + a.vz * nz, bvn = b.vx * nx + b.vz * nz;
-      const rel = avn - bvn;
-      if (rel > 0) {
-        const e = 0.3;
-        const imp = rel * (1 + e) / 2;
+      if (avn - bvn > 0) {
+        const e = 0.35;
+        const imp = (avn - bvn) * (1 + e) / 2;
         a.vx -= nx * imp; a.vz -= nz * imp;
         b.vx += nx * imp; b.vz += nz * imp;
-        const tx = -nz, tz = nx;
-        const at = a.vx * tx + a.vz * tz, bt = b.vx * tx + b.vz * tz;
-        const scr = (at - bt) * 0.1;
-        a.vx -= tx * scr; a.vz -= tz * scr;
-        b.vx += tx * scr; b.vz += tz * scr;
         if ((a.isPlayer || b.isPlayer) && imp > 5) { AudioSys.impact(clamp(imp / 22, 0.1, 1)); this.shake = Math.min(1, this.shake + imp / 26); }
-        // Bots nach Zusammenstoß auseinanderführen: Linie neu wählen, damit sie sich nicht
-        // gegenseitig blockieren ("Bots fahren manchmal")
-        for (const c of [a, b]) if (!c.isPlayer && c.ai) { c.ai.offset += (Math.random() - 0.5) * 1.6; c.ai.lowT = 0; }
       }
     }
-  },
-
-  /* Orientierte Boxen (SAT, 4 Achsen): echte Karosserie-Form statt Kugel */
-  obbHit(a, b) {
-    const fa = a.foot || { L: 4.5, W: 2.0 }, fb = b.foot || { L: 4.5, W: 2.0 };
-    const axes = [
-      [Math.sin(a.heading), Math.cos(a.heading)], [Math.cos(a.heading), -Math.sin(a.heading)],
-      [Math.sin(b.heading), Math.cos(b.heading)], [Math.cos(b.heading), -Math.sin(b.heading)]
-    ];
-    const dx = b.x - a.x, dz = b.z - a.z;
-    let best = Infinity, bnx = 0, bnz = 0;
-    for (let k = 0; k < 4; k++) {
-      const ax = axes[k][0], az = axes[k][1];
-      const ra = Math.abs(ax * Math.sin(a.heading) + az * Math.cos(a.heading)) * fa.L / 2 + Math.abs(ax * Math.cos(a.heading) - az * Math.sin(a.heading)) * fa.W / 2;
-      const rb = Math.abs(ax * Math.sin(b.heading) + az * Math.cos(b.heading)) * fb.L / 2 + Math.abs(ax * Math.cos(b.heading) - az * Math.sin(b.heading)) * fb.W / 2;
-      const proj = dx * ax + dz * az;
-      const ov = ra + rb - Math.abs(proj);
-      if (ov <= 0) return null;
-      if (ov < best) { best = ov; const s = proj >= 0 ? 1 : -1; bnx = ax * s; bnz = az * s; }
-    }
-    return { nx: bnx, nz: bnz, depth: best };
   },
 
   trackProgress() {
@@ -502,11 +457,7 @@ const Race = {
     car.x += (car.snap.x - car.x) * k;
     car.z += (car.snap.z - car.z) * k;
     car.heading += normAng(car.snap.h - car.heading) * k;
-    const gq = this.track.at(car.prog * this.track.total);
-    car.y = gq.y || 0; car.pitch = gq.pitch || 0;
-    car.mesh.group.position.set(car.x, car.y, car.z);
-    car.mesh.group.rotation.order = 'YXZ';
-    car.mesh.group.rotation.x = -Math.atan(car.pitch || 0) * 0.9;
+    car.mesh.group.position.set(car.x, 0, car.z);
     car.mesh.group.rotation.y = car.heading;
   },
 
@@ -517,7 +468,7 @@ const Race = {
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     const back = 7.2 + spd * 0.075;
     const height = 3.1 + spd * 0.028;
-    const desired = new THREE.Vector3(p.x - fx * back, (p.y || 0) + height, p.z - fz * back);
+    const desired = new THREE.Vector3(p.x - fx * back, height, p.z - fz * back);
     const k = 1 - Math.exp(-6.5 * dt);
     cam.position.lerp(desired, k);
     // shake
@@ -527,7 +478,7 @@ const Race = {
       cam.position.y += (Math.random() - 0.5) * this.shake * 0.5;
       cam.position.z += (Math.random() - 0.5) * this.shake * 0.7;
     }
-    const look = new THREE.Vector3(p.x + fx * 9, (p.y || 0) + 1.3, p.z + fz * 9);
+    const look = new THREE.Vector3(p.x + fx * 9, 1.3, p.z + fz * 9);
     this.lookTarget.lerp(look, 1 - Math.exp(-8 * dt));
     cam.lookAt(this.lookTarget);
     // speed FOV

@@ -2,9 +2,9 @@
 'use strict';
 (function () {
   const MAPS = {
-    sonnenring: { map: 'alpen' },
-    neonschleife: { map: 'kueste' },
-    alpenjaeger: { map: 'canyon' }
+    sonnenring: { map: 'alpen', name: 'ALPENRING', desc: 'Bergsee, Fichtenwald und Felsen unter schneebedeckten Gipfeln.', ground: '#8fb574', hills: ['#8ea6bd', '#56728a', '#2f4d3a'] },
+    neonschleife: { map: 'kueste', name: 'KÜSTENSTRASSE', desc: 'Enge Kurven direkt am Meer.', ground: '#c9c08a', hills: ['#9db8cf', '#7794a3', '#5c7a55'] },
+    alpenjaeger: { map: 'canyon', name: 'REDROCK CANYON', desc: 'Kurvenreiche Piste zwischen roten Tafelbergen.', ground: '#ff8a62', hills: ['#c99a8c', '#b0654a', '#8a4028'] }
   };
   G.TRACKS.forEach(t => Object.assign(t, MAPS[t.id]));
   const opt = { time: 'day', gearbox: 'auto' };
@@ -21,7 +21,7 @@
       g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
     }
-    (def.hills || []).forEach((col, l) => {
+    def.hills.forEach((col, l) => {
       const base = 250 + l * 80, ph = [rand(0, 6), rand(0, 6), rand(0, 6), rand(0, 6)];
       const ridge = x => {
         const a = x / 4096 * TAU;
@@ -57,7 +57,8 @@
       const out = [];
       for (let tries = 0; out.length < n * 1.7 && tries < n * 9; tries++) {
         const b = data.bbox, x = rand(b.min.x - 110, b.max.x + 110), z = rand(b.min.z - 110, def.map === 'kueste' ? b.max.z + 30 : b.max.z + 110), d = data.distToTrack(x, z), far = data.P.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > (data.halfW + min) ** 2);
-        if (far && (d < max || d === 999)) out.push({ x, z, r: Math.random() });
+        const q = data.at(-30), paddock = Math.abs((x - q.x) * q.tx + (z - q.z) * q.tz) < 60 && Math.abs((z - q.z) * q.tx - (x - q.x) * q.tz) < data.halfW + 34;
+        if (!paddock && far && (d < max || d === 999)) out.push({ x, z, r: Math.random() });
       }
       return out;
     };
@@ -80,11 +81,13 @@
     const steel = std({ color: 0xc4ccd4, metalness: 0.9, roughness: 0.35 });
     for (const side of [1, -1]) {
       const pts = [];
-      for (let i = 0; i < data.N; i += 3) { const o = side * (data.halfW + 2.7); const py = data.P[i].y || 0; pts.push(new THREE.Vector3(data.P[i].x - data.T[i].z * o, py, data.P[i].z + data.T[i].x * o)); }
+      for (let i = 0; i < data.N; i += 3) { const a = data.T[(i - 3 + data.N) % data.N], b = data.T[(i + 3) % data.N];
+        const inner = (a.x * b.z - a.z * b.x) * side > 0;
+        const o = side * Math.min(data.halfW + 8.6, inner ? Math.max(data.halfW + 1.8, 1 / Math.max(data.K[i], 1e-4) - 3) : 1e9); pts.push(new THREE.Vector3(data.P[i].x - data.T[i].z * o, 0, data.P[i].z + data.T[i].x * o)); }
       const curve = new THREE.CatmullRomCurve3(pts, true);
       for (const y of [0.45, 0.8]) put(grp, new THREE.TubeGeometry(curve, pts.length * 2, 0.11, 6, true), steel, 0, y, 0);
       const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), steel, pts.length), m = new THREE.Matrix4();
-      pts.forEach((p, i) => posts.setMatrixAt(i, m.makeTranslation(p.x, p.y + 0.45, p.z)));
+      pts.forEach((p, i) => posts.setMatrixAt(i, m.makeTranslation(p.x, 0.45, p.z)));
       grp.add(posts);
     }
   };
@@ -94,7 +97,7 @@
     const def = G.TRACKS.find(t => t.id === id) || G.TRACKS[0];
     def.theme = opt.time;
     const data = build.call(this, id);
-    this.trackGroup.getObjectByName('ground').material.color.set(def.groundTint || def.ground).multiplyScalar(opt.time === 'night' ? 0.3 : 1);
+    this.trackGroup.getObjectByName('ground').material.color.set(def.ground).multiplyScalar(opt.time === 'night' ? 0.3 : 1);
     return data;
   };
 

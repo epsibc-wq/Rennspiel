@@ -2,7 +2,7 @@
 'use strict';
 
 const Main = {
-  selectedTrack: 'sonnenring',
+  selectedTrack: 'tempo',
   menuCam: { t: 0, mode: 'orbit', chaseCar: null, swapT: 0 },
   lastT: 0, errCount: 0, audioStarted: false,
   _resultsApplied: false,
@@ -54,7 +54,6 @@ const Main = {
         setTimeout(() => {
           const open = [...document.querySelectorAll('.screen')].filter(s => !s.hidden && s.id !== 'scr-boot');
           if (!open.length) this.show('scr-main');
-          G.preloadCarModels();
         }, 350);
       }, 300);
     }, 120);
@@ -228,7 +227,7 @@ const Main = {
     updSp();
     $('#sp-start').onclick = () => {
       this.hideScreens();
-      G.loadCarModel(G.profile.car).catch(() => null).then(() => Race.start({ mode: 'sp', trackId: this.selectedTrack, laps: G.settings.laps, skillKey: G.settings.botSkill, bots: G.settings.botCount }));
+      Race.start({ mode: 'sp', trackId: this.selectedTrack, laps: G.settings.laps, skillKey: G.settings.botSkill, bots: G.settings.botCount });
       $('#hud').hidden = false;
       $('#touch-controls').hidden = !('ontouchstart' in window);
     };
@@ -307,10 +306,8 @@ const Main = {
       { name: Net.guestName || 'GAST', typeId: Net.guestTypeId, cfg: Net.guestCfg || defaultCarCfg(), slot: 1 }
     ];
     this.selectedTrack = trackId;
-    G.loadCarModel(G.profile.car).catch(() => null).then(() => {
-      Race.start({ mode: 'mp-host', trackId, laps, skillKey, bots, roster, youSlot: 0 });
-      Net.send({ t: 'start', trackId, laps, skillKey, youSlot: 1, cars: Race.cars.map(c => ({ name: c.name, typeId: c.typeId, cfg: c.cfg, slot: c.id })) });
-    });
+    Race.start({ mode: 'mp-host', trackId, laps, skillKey, bots, roster, youSlot: 0 });
+    Net.send({ t: 'start', trackId, laps, skillKey, youSlot: 1, cars: Race.cars.map(c => ({ name: c.name, typeId: c.typeId, cfg: c.cfg, slot: c.id })) });
     $('#hud').hidden = false;
     $('#touch-controls').hidden = !('ontouchstart' in window);
     toast('Rennen gestartet!');
@@ -318,9 +315,7 @@ const Main = {
   startRaceFromNet(d) {
     this.hideScreens();
     this.selectedTrack = d.trackId;
-    G.preloadCarModels([...new Set((d.cars || []).map(c => c.typeId))]).then(() => {
-      Race.start({ mode: 'mp-guest', trackId: d.trackId, laps: d.laps, skillKey: d.skillKey, bots: 0, roster: d.cars, youSlot: d.youSlot });
-    });
+    Race.start({ mode: 'mp-guest', trackId: d.trackId, laps: d.laps, skillKey: d.skillKey, bots: 0, roster: d.cars, youSlot: d.youSlot });
     $('#hud').hidden = false;
     $('#touch-controls').hidden = !('ontouchstart' in window);
     toast('Verbunden — Rennstart!');
@@ -372,18 +367,6 @@ const Main = {
       el.addEventListener('input', upd); upd();
     };
     bindChk('#set-reflect', 'reflect');
-    bindChk('#set-tilt', 'tilt', () => G.enableTilt(!!G.settings.tilt));
-    const codeBtn = $('#btn-code');
-    const codeIn = $('#set-code');
-    const solve = () => {
-      const r = G.unlockByCode(codeIn.value);
-      if (r === 'all') toast('GEHEIMCODE angenommen — alle Autos freigeschaltet!');
-      else if (r) { toast('Freigeschaltet: ' + G.carType(r).name); if (!$('#scr-garage').hidden) Garage.renderList(); }
-      else toast('Code ungültig.');
-      codeIn.value = '';
-    };
-    codeBtn.onclick = solve;
-    codeIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') solve(); });
     bindChk('#set-fog', 'fog', () => World.setFog());
     bindChk('#set-bloom', 'bloom');
     bindChk('#set-shadows', 'shadows', () => World.applyShadowSetting());

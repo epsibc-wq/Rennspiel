@@ -1,21 +1,20 @@
 /* Lange Strecken mit Etappen + Festival-Landschaft */
 'use strict';
 (function () {
-  const S = 2.3, sc = a => a.map(p => [p[0] * S, p[1] * S, p[2] || 0]);
+  G.TRACKS.length = 0; // alte Strecken entfernt
   G.TRACKS.push(
-    { id: 'horizontal', name: 'HORIZON-TAL', map: 'horizon', theme: 'day', width: 17, ground: '#b9d860', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'], groundTex: 'EU43lef1.jpg', groundTint: '#a9bf8a',
-      desc: 'Weites Festivaltal: lange Zielgerade, schnelle Schwünge, weite Haarnadel und Schikane — neue Topologie von Grund auf.', stages: ['Zielgerade', 'Schwungkurven', 'Seeschikanen', 'Haarnadel'],
-      pts: sc([[-260, -30, 0], [-170, -110, 0], [-60, -150, 0], [60, -150, 0], [160, -110, 0], [230, -40, 0], [250, 40, 0], [190, 110, 0], [100, 150, 0], [0, 160, 0], [-100, 150, 0], [-190, 100, 0], [-250, 30, 0]]) },
-    { id: 'herbstpass', name: 'HERBSTWALD-PASS', map: 'herbst', theme: 'day', width: 14, ground: '#d9b46a', hills: ['#b7a9c0', '#9a6a55', '#7a4524'], groundTex: 'EU43lef3.jpg', groundTint: '#c98a3a',
-      desc: 'Serpentinen durch leuchtenden Herbstwald: Anstieg, Grat-Schikane, Haarnadel-Abfahrt — komplett neu konstruiert.', stages: ['Waldeinfahrt', 'Serpentinen', 'Schikane', 'Abfahrt'],
-      pts: sc([[-250, -40, 0], [-170, -120, 10], [-70, -160, 26], [40, -160, 42], [140, -120, 52], [210, -50, 46], [230, 30, 30], [170, 90, 14], [90, 130, 2], [0, 150, 0], [-90, 140, 0], [-180, 110, 0], [-240, 50, 0]]) },
-    { id: 'gletscher', name: 'GLETSCHERPASS', map: 'winter', theme: 'day', width: 14, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'], groundTex: 'EU43stp1.jpg', groundTint: '#dfe8f2',
-      desc: 'Verschneites Hochgebirge: Plateau-Gerade bei 70 m, Eisschikanen, Haarnadel-Abfahrt ins Tal — neue Linienführung.', stages: ['Talstation', 'Eisschikanen', 'Plateau', 'Gipfelkehren'],
-      pts: sc([[-230, -60, 0], [-160, -140, 18], [-60, -180, 40], [50, -170, 60], [150, -120, 70], [220, -40, 70], [240, 40, 56], [180, 110, 34], [90, 150, 12], [0, 160, 0], [-80, 140, 0], [-160, 150, 0], [-230, 90, 0]]) },
-    { id: 'bergpass', name: 'BERGPASS-EXPRESS', map: 'winter', theme: 'day', width: 15, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'], groundTex: 'EU43brk1.jpg', groundTint: '#c8d4e2',
-      desc: 'Klettert den Grat hoch (85 m), fällt steil ab — die Berge bilden die Strecke; Felswände säumen den Pass.', stages: ['Talaufstieg', 'Kletterkehren', 'Gipfelridge', 'Steile Abfahrt', 'Zielgeraden'],
-      pts: sc([[-260, 20, 0], [-210, -60, 12], [-140, -120, 30], [-60, -150, 50], [30, -150, 68], [120, -110, 82], [200, -40, 85], [230, 40, 70], [190, 110, 44], [240, 170, 16], [160, 210, 0], [60, 200, 0], [-40, 170, 0], [-130, 140, 0], [-210, 150, 0]]) });
-  G.TRACKS.slice(-4).forEach(t => { t.baseLap = 110000; });
+    { id: 'tempo', name: 'TEMPO-RING', map: 'alpen', theme: 'day', width: 17, baseLap: 90000, ground: '#8fb574', hills: ['#8ea6bd', '#56728a', '#2f4d3a'],
+      desc: 'Zwei sehr lange Geraden, schnelle Bögen und eine Schikane.', stages: ['Start-Ziel', 'Nordkurve', 'Schikane', 'Gegengerade'],
+      pts: [[0, -220], [150, -220], [300, -220], [370, -190], [390, -130], [370, -70], [300, -50], [200, -40], [140, 10], [70, 20], [0, 15], [-150, 60], [-300, 100], [-375, 75], [-400, 0], [-385, -130], [-320, -205], [-230, -220], [-120, -220]] },
+    { id: 'kessel', name: 'KURVEN-KESSEL', map: 'herbst', theme: 'day', width: 15, baseLap: 90000, ground: '#d9b46a', hills: ['#b7a9c0', '#9a6a55', '#7a4524'],
+      desc: 'Kurve an Kurve: Haarnadeln und Wechselkurven ohne Pause.', stages: ['Einfahrt', 'S-Kurven', 'Kessel', 'Waldkehren'],
+      pts: [[0, -200], [100, -200], [180, -200], [250, -160], [230, -90], [150, -80], [130, -25], [200, 10], [265, 60], [240, 140], [160, 170], [95, 110], [35, 80], [-20, 135], [-85, 190], [-170, 170], [-160, 90], [-85, 50], [-100, -20], [-180, -5], [-265, 30], [-300, -60], [-235, -105], [-260, -165], [-190, -200], [-90, -200]] },
+    { id: 'grandprix', name: 'GRAND-PRIX-KURS', map: 'horizon', theme: 'day', width: 17, baseLap: 90000, ground: '#b9d860', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'],
+      desc: 'Lange Zielgerade, enge Spitzkehre, flüssige Wechselkurven.', stages: ['Zielgerade', 'Spitzkehre', 'Arena', 'Endspurt'],
+      pts: [[0, -230], [180, -230], [320, -230], [385, -185], [330, -135], [230, -130], [185, -75], [235, -20], [340, 5], [370, 85], [305, 150], [200, 125], [120, 165], [40, 125], [-45, 170], [-140, 125], [-230, 170], [-340, 140], [-360, 45], [-260, 25], [-190, -40], [-265, -95], [-370, -125], [-340, -220], [-200, -230]] },
+    { id: 'hafen', name: 'HAFEN-GP', map: 'kueste', theme: 'day', width: 16, baseLap: 90000, ground: '#c9c08a', hills: ['#9db8cf', '#7794a3', '#5c7a55'],
+      desc: 'Küstenkurs mit langer Meergeraden und technischem Mittelteil.', stages: ['Hafengerade', 'Kehre', 'Meerblick', 'Leuchtturm'],
+      pts: [[0, -150], [140, -150], [270, -150], [335, -100], [300, -40], [210, -45], [170, 10], [240, 55], [350, 80], [340, 155], [220, 165], [60, 150], [-90, 160], [-220, 155], [-305, 105], [-235, 55], [-300, 0], [-325, -90], [-255, -150], [-120, -150]] });
 
   const std = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6 }, o));
   const COL = [0xe8112d, 0xffd21f, 0x00a8ff, 0xff5fa2, 0x7d3cff, 0xff7a18];
@@ -43,13 +42,13 @@
     const mats = COL.map(c => std({ color: c, side: THREE.DoubleSide, emissive: c, emissiveIntensity: night ? 0.7 : 0.08 }));
     for (let k = 1; k < 4; k++) {
       const q = data.at(data.total * k / 4);
-      const arch = add(grp, new THREE.TorusGeometry(data.halfW + 3.5, 0.55, 14, 48, Math.PI), mats[k], q.x, 0, q.z);
+      const arch = add(grp, new THREE.TorusGeometry(data.halfW + 10, 0.55, 14, 48, Math.PI), mats[k], q.x, 0, q.z);
       arch.rotation.y = Math.atan2(q.tx, q.tz);
     }
     if (def.map !== 'horizon') return;
     for (let s = 0, i = 0; s < data.total; s += 28, i++) {
-      const q = data.at(s), o = (i % 2 ? 1 : -1) * (data.halfW + 4.5), x = q.x - q.tz * o, z = q.z + q.tx * o;
-      if (data.distToTrack(x, z) < data.halfW + 3) continue;
+      const q = data.at(s), o = (i % 2 ? 1 : -1) * (data.halfW + 11), x = q.x - q.tz * o, z = q.z + q.tx * o;
+      if (data.distToTrack(x, z) < data.halfW + 10) continue;
       add(grp, pole, white, x, 2.5, z);
       add(grp, flag, mats[i % 6], x, 3.3, z).rotation.y = Math.atan2(q.tx, q.tz) + Math.PI / 2;
     }

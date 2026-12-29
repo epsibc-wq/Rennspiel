@@ -2,31 +2,15 @@
 'use strict';
 
 G.CAR_TYPES = [
-  { id: 'nsx', name: 'Acura NSX', model: 'nsx', paint: 0xd8dde4, k: [0.8,0.94,0.82,0.54,-0.7,-0.3,0,0.42,1.34], price: 0, top: 56, accel: 13.5, grip: 1.18, brake: 17, cls: 'sport', desc: 'Hybrid-Mittelmotor: direkt, agil, verzeiht wenig.' },
-  { id: 'rrsport', name: 'Range Rover Sport', model: 'rrsport', paint: 0x141518, k: [0.98,1.02,0.98,0.76,-0.6,-0.36,0.02,0.28,1.42], price: 2500, top: 52, accel: 11, grip: 0.9, brake: 14, cls: 'muscle', desc: 'SUV mit Brüller: rollt über alles, kurvt über nichts.' },
-  { id: 'r8lms', name: 'Audi R8 LMS', model: 'r8lms', paint: 0x6d7178, k: [0.92,1.0,0.9,0.68,-0.72,-0.34,0.04,0.38,1.42], price: 6000, top: 58, accel: 16, grip: 1.45, brake: 21, cls: 'sport', desc: 'GT3-Rennwagen: bestes Handling im Feld.' },
-  { id: 'c44', name: 'C44', model: 'c44', paint: 0x45c414, k: [0.9,0.92,0.62,0.4,-0.6,-0.24,0,0.54,1.14], price: 12000, top: 62, accel: 16.5, grip: 1.35, brake: 20, cls: 'hyper', desc: 'Concept-Coupé mit Hybridseele.' },
-  { id: 'gtr', name: 'Nissan GT-R R35', model: 'gtr', paint: 0xd1070f, k: [0.82,0.9,0.66,0.44,-0.66,-0.18,0.1,0.56,1.18], price: 25000, top: 64, accel: 17, grip: 1.28, brake: 19, cls: 'hyper', desc: 'Godzilla: Allrad-Gewalt bis zum Abwinken.' }
+  { id: 'start', name: 'Polar S', paint: 0xe9ecef, k: [0.8,0.94,0.82,0.54,-0.7,-0.3,0,0.42,1.34], price: 0, top: 46, accel: 9.5, grip: 1.0, brake: 15, cls: 'sport', desc: 'Solider Allrounder. Verzeiht Fehler und holt auf, was verschenkt wurde.' },
+  { id: 'muskel', name: 'Onyx V8', paint: 0x141518, k: [0.98,1.02,0.98,0.76,-0.6,-0.36,0.02,0.28,1.42], price: 2500, top: 52, accel: 11.5, grip: 0.82, brake: 13, cls: 'muscle', desc: 'Bradende Straßen-Waffe. Top-Speed-Spezialist — Grip ist eine Empfehlung.' },
+  { id: 'sport', name: 'Azur RS', paint: 0x0a4fd6, k: [0.92,1.0,0.9,0.68,-0.72,-0.34,0.04,0.38,1.42], price: 6000, top: 56, accel: 13.5, grip: 1.18, brake: 17, cls: 'sport', desc: 'Ausgewogenes Sportwagen-Chassis mit besserem Grip und direkterer Lenkung.' },
+  { id: 'gt', name: 'Graphit GT', price: 9000, top: 57, accel: 14, grip: 1.22, brake: 18, cls: 'sport', paint: 0x6d7178, wing: true, k: [0.82,0.94,0.86,0.56,-0.74,-0.46,-0.18,0.14,1.34], desc: 'Lange Haube, kurzes Heck: stabiler Grand Tourer.' },
+  { id: 'keil', name: 'Smaragd Keil', price: 18000, top: 62, accel: 16, grip: 1.3, brake: 19, cls: 'hyper', paint: 0x45c414, wing: true, k: [0.9,0.92,0.62,0.4,-0.6,-0.24,0,0.54,1.14], desc: 'Flacher Keil mit riesigen Lufteinlässen.' },
+  { id: 'formel', name: 'Gelbwaspel F1', price: 12000, top: 58, accel: 16.5, grip: 1.5, brake: 22, cls: 'formula', desc: 'Reines Formel-Chassis: bestes Handling, stärkste Bremse.' },
+  { id: 'hyper', name: 'Rubin R', paint: 0xd1070f, wing: true, k: [0.82,0.9,0.66,0.44,-0.66,-0.18,0.1,0.56,1.18], price: 25000, top: 66, accel: 17.5, grip: 1.32, brake: 20, cls: 'hyper', desc: 'Hypercar mit 237 km/h Endlagengeschwindigkeit. Düsterer Lack, harte Pace.' }
 ];
 G.carType = id => G.CAR_TYPES.find(t => t.id === id) || G.CAR_TYPES[0];
-G.migrateProfile();
-
-/* Geheimcodes: Code eingeben → Auto dieser Wahl freischalten (ohne Credits) */
-G.CAR_CODES = { nsx: 'NSX90', rrsport: 'RANGE18', r8lms: 'LMS26', c44: 'C44XX', gtr: 'GTR35', all: 'EPSIMC' };
-G.unlockByCode = function (code) {
-  const c = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
-  if (!c) return null;
-  if (c === G.CAR_CODES.all) {
-    let n = 0;
-    G.CAR_TYPES.forEach(t => { if (!G.profile.owned.includes(t.id)) { G.profile.owned.push(t.id); n++; } });
-    save();
-    return n ? 'all' : 'none';
-  }
-  const id = Object.keys(G.CAR_CODES).find(k => k !== 'all' && G.CAR_CODES[k] === c);
-  if (!id) return null;
-  if (!G.profile.owned.includes(id)) { G.profile.owned.push(id); save(); return id; }
-  return 'none';
-};
 
 /* effective stats incl. tuning modifiers */
 G.effectiveStats = function (typeId, cfg) {
@@ -47,15 +31,6 @@ function hslColor(h, s, l) { return new THREE.Color().setHSL(((h % 360) + 360) %
 G.buildCarMesh = function (typeId, cfg) {
   const t = G.carType(typeId);
   cfg = cfg || defaultCarCfg();
-  if (G.carModels[typeId] && G.instantiateModel) {
-    const inst = G.instantiateModel(typeId, cfg);
-    if (inst) return inst;
-  }
-  const mdlType = (G.carType(typeId) || {}).model;
-  if (mdlType && G.carModels[mdlType] && G.instantiateModel) {
-    const inst = G.instantiateModel(mdlType, cfg);
-    if (inst) return inst;
-  }
   const group = new THREE.Group();
   const bodyGroup = new THREE.Group();
   group.add(bodyGroup);
@@ -310,7 +285,7 @@ function makeWheel(r, width, side, tireMat, rimMat, accentMat) {
 const Garage = {
   renderer: null, scene: null, camera: null, preview: null, sel: 'start', running: false,
   open() {
-    this.sel = G.profile.owned.includes(G.profile.car) ? G.profile.car : (G.profile.owned[0] || G.CAR_TYPES[0].id);
+    this.sel = G.profile.car && G.profile.owned.includes(G.profile.car) ? G.profile.car : 'start';
     $('#scr-garage').hidden = false;
     this.renderList();
     this.renderCfg();

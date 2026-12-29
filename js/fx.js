@@ -112,8 +112,8 @@
     if (night) {
       const n = Math.floor(data.total / 36), o = new THREE.Object3D();
       const inst = (geo, mat, place) => { const m = new THREE.InstancedMesh(geo, mat, n); for (let i = 0; i < n; i++) { const q = data.at(i * 36), s = i % 2 ? 1 : -1, off = place.off * s; o.position.set(q.x - q.tz * off, place.y, q.z + q.tx * off); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } grp.add(m); };
-      inst(new THREE.CylinderGeometry(0.09, 0.15, 7, 8), new THREE.MeshStandardMaterial({ color: 0x555b66, metalness: 0.8, roughness: 0.4 }), { off: data.halfW + 3.8, y: 3.5 });
-      inst(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }), { off: data.halfW + 3.4, y: 7 });
+      inst(new THREE.CylinderGeometry(0.09, 0.15, 7, 8), new THREE.MeshStandardMaterial({ color: 0x555b66, metalness: 0.8, roughness: 0.4 }), { off: data.halfW + 10.5, y: 3.5 });
+      inst(new THREE.SphereGeometry(0.45, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }), { off: data.halfW + 10.1, y: 7 });
       inst(new THREE.PlaneGeometry(24, 24).rotateX(-Math.PI / 2), poolMat(0xffc474, 0.85), { off: data.halfW - 2, y: 0.08 });
       const moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex, color: 0xdde6ff, fog: false, depthWrite: false }));
       moon.position.set(-600, 520, 900); moon.scale.setScalar(150); grp.add(moon);

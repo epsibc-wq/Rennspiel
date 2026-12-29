@@ -4,19 +4,19 @@
 /* ---------------- track definitions ---------------- */
 G.TRACKS = [
   {
-    id: 'sonnenring', name: 'SONNENABFAHRT', theme: 'day', width: 18, baseLap: 30000, groundTex: 'EU43lef2.jpg', groundTint: '#a9bf8a', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'],
-    desc: 'Bergabfahrt als echte Rundstrecke: Zielgerade auf 88 m, Serpentinen talwärts, Haarnadel, Schikane, Talschikane, Gegenaufstieg.',
-    pts: [[-60, -200, 88], [-60, -90, 84], [-110, -20, 74], [-170, 40, 62], [-150, 120, 52], [-80, 160, 42], [-10, 140, 32], [30, 90, 24], [10, 30, 18], [60, -30, 12], [130, -60, 6], [190, -110, 0], [150, -180, 0], [60, -210, 0], [-20, -230, 4], [-90, -240, 20], [-160, -220, 44], [-140, -160, 66], [-90, -140, 80]]
+    id: 'sonnenring', name: 'SONNEN-RING', theme: 'day', width: 18, baseLap: 30000,
+    desc: 'Flotter Ovalkurs mit Schikane. Lange Geraden, hohes Grip-Potential — der klassische Einstieg.',
+    pts: [[-160, 0], [-120, -70], [-40, -100], [40, -100], [120, -70], [160, 0], [120, 70], [60, 95], [20, 68], [-20, 95], [-60, 70], [-120, 70]]
   },
   {
-    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000, groundTex: 'EU43stp2.jpg', groundTint: '#4a4a5e', hills: ['#2a2a4a', '#1a1a2e', '#0d0d16'],
-    desc: 'Enger Stadt-Loop mit Neon-Haarnadel, Schikane und langem Links-Schwung — neue Topologie, neue Rhythmen.',
-    pts: [[-240, 0, 0], [-240, 90, 0], [-190, 160, 0], [-110, 190, 0], [-30, 170, 0], [20, 110, 0], [90, 150, 0], [170, 130, 0], [220, 60, 0], [200, -20, 0], [140, -60, 0], [160, -140, 0], [90, -190, 0], [0, -200, 0], [-90, -180, 0], [-170, -140, 0], [-220, -80, 0]]
+    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000,
+    desc: 'Enge City-Schleife mit Haarnadel und Neon-Schrägen. Nasse Spiegelungen, dichter Nebel, hohes Tempo in Kurve.',
+    pts: [[-180, -40], [-150, -110], [-60, -140], [30, -135], [90, -110], [150, -120], [190, -60], [185, 30], [140, 80], [60, 95], [-10, 70], [-70, 95], [-130, 140], [-190, 100], [-210, 20]]
   },
   {
-    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000, groundTex: 'EU43brk2.jpg', groundTint: '#8a9a6a', hills: ['#7a5aa0', '#5a3a6a', '#3a2440'],
-    desc: 'Bergpass-Strecke mit echtem Höhenprofil: Aufstieg, Gratgerade, Haarnadel-Abfahrt bei Sonnenuntergang.',
-    pts: [[-250, -20, 0], [-180, -90, 12], [-90, -140, 30], [0, -160, 50], [80, -130, 66], [150, -70, 72], [200, 0, 64], [230, 80, 44], [170, 140, 22], [90, 170, 6], [10, 150, 0], [-70, 170, 0], [-150, 140, 0], [-220, 80, 0]]
+    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000,
+    desc: 'Schlangelnde Bergpass-Strecke bei Sonnenuntergang. Hohe Kurvenfolge, wenig Platz — für Profis.',
+    pts: [[-220, 20], [-160, -60], [-70, -90], [10, -60], [80, -95], [160, -70], [220, 0], [190, 80], [110, 110], [40, 85], [-30, 115], [-110, 150], [-190, 110], [-230, 60]]
   }
 ];
 
@@ -166,19 +166,9 @@ const World = {
     const grp = this.trackGroup;
 
     /* ground */
-    const gTint = def.groundTint || th.ground;
-    const gMat = new THREE.MeshStandardMaterial({ color: gTint, roughness: 1, metalness: 0 });
-    if (def.groundTex) {
-      const gt = new THREE.TextureLoader().load('textures/' + def.groundTex);
-      gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.encoding = THREE.sRGBEncoding;
-      const ext = Math.max(data.bbox.max.x - data.bbox.min.x, data.bbox.max.z - data.bbox.min.z);
-      const rep = clamp(Math.round(ext / 26), 8, 160);
-      gt.repeat.set(rep, rep);
-      gMat.map = gt;
-    }
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(1800, 48),
-      gMat
+      new THREE.MeshStandardMaterial({ color: th.ground, roughness: 1, metalness: 0 })
     );
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.08;
     ground.receiveShadow = true;
@@ -205,10 +195,9 @@ const World = {
     );
     startLine.rotation.x = -Math.PI / 2;
     const s0 = data.at(0);
-    startLine.position.set(s0.x, (s0.y || 0) + 0.02, s0.z);
+    startLine.position.set(s0.x, 0.02, s0.z);
     startLine.rotation.order = 'YXZ';
     startLine.rotation.y = Math.atan2(s0.tx, s0.tz);
-    startLine.rotation.x = -Math.atan(s0.pitch || 0);
     grp.add(startLine);
 
     /* barriers + curbs (instanced) */
@@ -216,52 +205,12 @@ const World = {
     /* scenery by theme */
     this.buildLandscape(grp, data, def, def.theme === 'night');
     this.buildGate(grp, data);
-    this.buildMountainBed(grp, data, def);
     return data;
   },
 
-  /* Berge bilden den Weg: erhöhten Strecken bekommt einen massiven Bergkörper —
-     Böschung unter der Fahrbahn + Felswände als Schlucht, damit nirgends Leere/„drin fahren" */
-  buildMountainBed(grp, data, def) {
-    let maxY = 0;
-    for (const p of data.P) maxY = Math.max(maxY, p.y || 0);
-    if (maxY < 3) return;
-    const hw = data.halfW;
-    const st = new THREE.TextureLoader().load('textures/' + (def.groundTex || 'EU43stp1.jpg'));
-    st.wrapS = st.wrapT = THREE.RepeatWrapping; st.encoding = THREE.sRGBEncoding;
-    const rockMat = new THREE.MeshStandardMaterial({ color: def.map === 'winter' ? 0xbfcce0 : 0x8d9a86, map: st, roughness: 0.95, flatShading: true, side: THREE.DoubleSide, emissive: def.map === 'winter' ? 0x39465a : 0x2c3626, emissiveIntensity: 0.55 });
-    st.repeat.set(1, 1); // UVs laufen schon 0..80 entlang der Strecke
-    const mk = (oBot, yBot, oTop, yTop) => {
-      const pos = [], uvs = [];
-      const step = 2;
-      for (let i = 0; i < data.N; i += step) {
-        const j = (i + step) % data.N;
-        const a = data.P[i], b = data.P[j], ta = data.T[i], tb = data.T[j];
-        const ax = a.x - ta.z * oBot, az = a.z + ta.x * oBot, bx = b.x - tb.z * oBot, bz = b.z + tb.x * oBot;
-        const cx = a.x - ta.z * oTop, cz = a.z + ta.x * oTop, dx = b.x - tb.z * oTop, dz = b.z + tb.x * oTop;
-        const ay = (a.y || 0) + yBot, by = (b.y || 0) + yBot, cy = (a.y || 0) + yTop, dy = (b.y || 0) + yTop;
-        const u0 = i / data.N * 80, u1 = (i + step) / data.N * 80;
-        pos.push(ax, ay, az, bx, by, bz, cx, cy, cz, cx, cy, cz, bx, by, bz, dx, dy, dz);
-        uvs.push(u0, 0, u1, 0, u0, 1, u0, 1, u1, 0, u1, 1);
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-      g.computeVertexNormals();
-      const m = new THREE.Mesh(g, rockMat);
-      m.frustumCulled = false;
-      grp.add(m);
-    };
-    for (const s of [1, -1]) {
-      mk(s * (hw + 2.4), -45, s * (hw + 2.4), 0.25);          // Böschung bis unter die Fahrbahn
-      mk(s * (hw + 2.4), 0.0, s * (hw + 9.5), 6.5);            // Schlucht-Wand nach außen geneigt
-      mk(s * (hw + 9.5), 6.5, s * (hw + 26), 2.0);              // Wall abfallend nach außen
-    }
-  },
-
   buildTrackData(def) {
-    const pts = def.pts.map(p => new THREE.Vector3(p[0], p[2] || 0, p[1]));
-    const curve = new THREE.CatmullRomCurve3(pts, true, 'centripetal', 0.5);
+    const pts = def.pts.map(p => new THREE.Vector3(p[0], 0, p[1]));
+    const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
     const len = curve.getLength();
     const N = clamp(Math.round(len / 2.2), 240, 2600);
     const P = [], T = [], S = [], K = [];
@@ -308,11 +257,8 @@ const World = {
       const s0 = S[i], s1 = i + 1 < N ? S[i + 1] : total;
       const f = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
       const x = lerp(P[i].x, P[j].x, f), z = lerp(P[i].z, P[j].z, f);
-      const y = lerp(P[i].y, P[j].y, f);
-      const d2 = Math.max(0.5, Math.hypot(P[j].x - P[i].x, P[j].z - P[i].z));
-      const pitch = (P[j].y - P[i].y) / d2;
       const t = new THREE.Vector3(lerp(T[i].x, T[j].x, f), 0, lerp(T[i].z, T[j].z, f)).normalize();
-      return { x, z, y, pitch, tx: t.x, tz: t.z, i, idx: i, s };
+      return { x, z, tx: t.x, tz: t.z, i, idx: i, s };
     };
     const distToTrack = (x, z) => {
       const gx = Math.floor(x / cell), gz = Math.floor(z / cell);
@@ -381,8 +327,8 @@ const World = {
       const nx = -t.z, nz = t.x; // right normal (t rotated -90°: (tz? ) ) — perp of (tx,tz) is (-tz,tx) or (tz,-tx); pick consistent
       const lx = p.x + nx * hw, lz = p.z + nz * hw;
       const rx = p.x - nx * hw, rz = p.z - nz * hw;
-      pos[i * 6 + 0] = lx; pos[i * 6 + 1] = p.y; pos[i * 6 + 2] = lz;
-      pos[i * 6 + 3] = rx; pos[i * 6 + 4] = p.y; pos[i * 6 + 5] = rz;
+      pos[i * 6 + 0] = lx; pos[i * 6 + 1] = 0; pos[i * 6 + 2] = lz;
+      pos[i * 6 + 3] = rx; pos[i * 6 + 4] = 0; pos[i * 6 + 5] = rz;
       const v = data.S[i] / 16;
       uv[i * 4 + 0] = 0; uv[i * 4 + 1] = v;
       uv[i * 4 + 2] = 1; uv[i * 4 + 3] = v;
@@ -474,7 +420,7 @@ const World = {
       qt.setFromAxisAngle(up, ang);
       const nx = -t.z, nz = t.x;
       for (const side of [1, -1]) {
-        ps.set(p.x + nx * (hw + 2.7) * side, 0.5 + p.y, p.z + nz * (hw + 2.7) * side);
+        ps.set(p.x + nx * (hw + 2.7) * side, 0.5, p.z + nz * (hw + 2.7) * side);
         m.compose(ps, qt, sc);
         inst.setMatrixAt(n, m);
         // alternating curb color on inner edge
@@ -500,7 +446,7 @@ const World = {
       const nx = -t.z, nz = t.x;
       for (const side of [1, -1]) {
         if (cn >= 400) break;
-        ps.set(p.x + nx * (hw + 0.55) * side, 0.07 + p.y, p.z + nz * (hw + 0.55) * side);
+        ps.set(p.x + nx * (hw + 0.55) * side, 0.07, p.z + nz * (hw + 0.55) * side);
         m.compose(ps, qt, sc);
         curbs.setMatrixAt(cn, m);
         curbs.setColorAt(cn, new THREE.Color((Math.floor(i / 2) % 2) ? 0xdd3344 : 0xf5f5f5));
