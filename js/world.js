@@ -22,10 +22,10 @@ G.TRACKS = [
 
 const THEMES = {
   day: {
-    skyTop: '#1d5fc4', skyHor: '#cfe3ff', skyLow: '#8faed0', fog: '#c8dcf5', fogMul: 1.0,
+    skyTop: '#1d5fc4', skyHor: '#a9ccf2', skyLow: '#7fa3c8', fog: '#bfd5ef', fogMul: 1.0,
     ground: '#3f7d3a', sunColor: '#fff3e0', sunIntensity: 1.15, hemiSky: '#bcd8ff', hemiGround: '#3a5d33', hemiIntensity: 0.55,
     sunPos: [180, 260, 120], roadRough: 0.85, roadMetal: 0.05, reflStrength: 0.06, stars: 0,
-    barrier: '#dfe4ea', barrierEmissive: '#000000', grade: { sh: [0.98, 1.0, 1.06], hi: [1.04, 1.0, 0.96], sat: 1.04, vig: 0.18 }
+    barrier: '#dfe4ea', barrierEmissive: '#000000', grade: { sh: [0.98, 1.0, 1.06], hi: [1.04, 1.0, 0.96], sat: 1.12, vig: 0.22 }
   },
   night: {
     skyTop: '#030210', skyHor: '#1b0f38', skyLow: '#0a0518', fog: '#0b0718', fogMul: 2.6,
@@ -457,13 +457,37 @@ const World = {
     curbs.instanceMatrix.needsUpdate = true;
     if (curbs.instanceColor) curbs.instanceColor.needsUpdate = true;
     grp.add(curbs);
+    // W-beam guardrail outside the barriers (instanced rail + posts)
+    const railGeo = new THREE.BoxGeometry(2.7, 0.34, 0.07);
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: 0.85, roughness: 0.35, envMapIntensity: 1.2 });
+    const rails = new THREE.InstancedMesh(railGeo, railMat, count);
+    const postGeo = new THREE.BoxGeometry(0.1, 0.95, 0.1);
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x6a6e76, metalness: 0.6, roughness: 0.5 });
+    const posts = new THREE.InstancedMesh(postGeo, postMat, count);
+    let rn = 0, pn = 0;
+    for (let i = 0; i < N; i += step) {
+      const p = P[i], t = T[i];
+      const rot = Math.atan2(-t.z, t.x); // rail length along the tangent
+      qt.setFromAxisAngle(up, rot);
+      const nx = -t.z, nz = t.x;
+      for (const side of [1, -1]) {
+        ps.set(p.x + nx * (hw + 4.6) * side, 0.62, p.z + nz * (hw + 4.6) * side);
+        m.compose(ps, qt, sc); rails.setMatrixAt(rn++, m);
+        if (((i / step) | 0) % 2 === 0) { ps.y = 0.45; m.compose(ps, qt, sc); posts.setMatrixAt(pn++, m); }
+      }
+    }
+    rails.count = rn; posts.count = pn;
+    rails.instanceMatrix.needsUpdate = true; posts.instanceMatrix.needsUpdate = true;
+    grp.add(rails); grp.add(posts);
   },
 
   scatterPoints(data, count, minD, maxD, seedFn) {
     const out = [];
     let guard = count * 30;
+    const bb = data.bbox;
+    const x0 = bb.min.x - 60, x1 = bb.max.x + 60, z0 = bb.min.z - 60, z1 = bb.max.z + 60;
     while (out.length < count && guard-- > 0) {
-      const x = rand(-420, 420), z = rand(-420, 420);
+      const x = rand(x0, x1), z = rand(z0, z1);
       const d = data.distToTrack(x, z);
       if (d < minD || d > maxD) continue;
       out.push({ x, z, d, r: seedFn ? seedFn() : Math.random() });

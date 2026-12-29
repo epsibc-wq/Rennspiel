@@ -172,6 +172,22 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-ra
 .tc-btn:active,.tc-btn.on{background:rgba(0,224,255,.3);border-color:var(--acc)}
 .tc-btn.gas{background:rgba(61,255,140,.18)}
 .tc-btn.gas.on{background:rgba(61,255,140,.4)}
+/* Mobile: gröbere Buttons, kein Overscroll-Bouncing */
+html,body{overscroll-behavior:none}
+@media (max-width:600px){
+  .tc-btn{width:84px;height:84px;font-size:22px}
+  .tc-left{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .tc-right{right:10px;bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+  #hud-top{top:6px;gap:12px}
+  #hud-pos{font-size:22px}
+  #hud-bottom{top:50px;right:8px;bottom:auto;gap:6px}
+  #hud-speed{font-size:38px}
+  #minimap{width:104px;height:104px}
+  #hud-best{left:8px;top:50px;bottom:auto;font-size:11px}
+  #drivebar{right:8px;left:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;align-items:center;gap:6px}
+  #drivebar b{font-size:34px;min-width:36px}
+  #drivebar button{padding:8px 10px}
+}
 
 /* toast */
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;background:rgba(10,12,20,.92);border:1px solid var(--acc);

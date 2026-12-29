@@ -26,13 +26,35 @@ const Main = {
       return;
     }
     World.resize();
+    /* Handy: Qualität automatisch drosseln, damit Instancing/Texturen das Gerät nicht ausbremsen */
+    const MOBILE = (navigator.maxTouchPoints || 0) > 1 && window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    if (MOBILE) {
+      if (G.settings.quality === 'hoch') G.settings.quality = 'mittel';
+      G.settings.reflect = false; G.settings.blur = 0; G.settings.shadows = false;
+      if (G.settings.fogDensity > 80) G.settings.fogDensity = 80;
+    }
     this.bootStep('Strecke werden procedural instanziert…', 35);
     setTimeout(() => {
-      this.startDemo();
+      try {
+        this.startDemo();
+      } catch (e) {
+        console.error('track build failed', e);
+        G.settings.quality = 'niedrig'; G.settings.reflect = false; World.resize();
+        try { this.startDemo(); }
+        catch (e2) {
+          console.error('track build retry failed', e2);
+          this.fatal('Streckenaufbau fehlgeschlagen: ' + e2.message + ' — bitte Seite neu laden.');
+          return;
+        }
+      }
       this.bootStep('PBR + planare Spiegelungen kalibriert…', 75);
       setTimeout(() => {
         this.bootStep('Fertig. Viel Spaß beim Rennen!', 100);
-        setTimeout(() => this.show('scr-main'), 350);
+        // Boot darf keinen bereits offenen Screen überschreiben (langsame Geräte)
+        setTimeout(() => {
+          const open = [...document.querySelectorAll('.screen')].filter(s => !s.hidden && s.id !== 'scr-boot');
+          if (!open.length) this.show('scr-main');
+        }, 350);
       }, 300);
     }, 120);
     this.lastT = performance.now();

@@ -136,6 +136,21 @@ G.buildCarMesh = function (typeId, cfg) {
     add(new THREE.SphereGeometry(0.045, 16, 10), gold, 0, nose - 0.02, h);
     putWheels(hw - 0.1, wb, -wb, wheelR, 0.3);
   }
+  /* Seiten-Decals: Startnummer + Schriftzug (prozedural, textures.js) */
+  {
+    const hwD = t.cls === 'formula' ? 0.42 : W / 2;
+    const num = (typeId.charCodeAt(0) * 7 + typeId.length * 13) % 89 + 1;
+    const decalMat = new THREE.MeshStandardMaterial({
+      map: TEX.decal(num, cfg.accent || '#00e0ff'), transparent: true, roughness: 0.4, metalness: 0.2,
+      depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1
+    });
+    for (const s of [1, -1]) {
+      const decal = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), decalMat);
+      decal.position.set(s * (hwD + 0.015), 0.66, -0.1);
+      decal.rotation.y = s * Math.PI / 2;
+      bodyGroup.add(decal);
+    }
+  }
   /* underglow */
   let glowMesh = null;
   if (cfg.glow) {
