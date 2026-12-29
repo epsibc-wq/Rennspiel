@@ -4,19 +4,19 @@
 /* ---------------- track definitions ---------------- */
 G.TRACKS = [
   {
-    id: 'sonnenring', name: 'SONNEN-RING', theme: 'day', width: 18, baseLap: 30000,
-    desc: 'Flotter Ovalkurs mit Schikane. Lange Geraden, hohes Grip-Potential — der klassische Einstieg.',
-    pts: [[-160, 0], [-120, -70], [-40, -100], [40, -100], [120, -70], [160, 0], [120, 70], [60, 95], [20, 68], [-20, 95], [-60, 70], [-120, 70]]
+    id: 'sonnenring', name: 'SONNEN-RING', theme: 'day', width: 18, baseLap: 30000, groundTex: 'EU43lef2.jpg', groundTint: '#a9bf8a',
+    desc: 'Neu konstruierter Rundkurs mit langer Zielgeraden, Doppel-Schikane und zwei Haarnadeln.',
+    pts: [[-180, -10], [-130, -90], [-40, -120], [50, -120], [130, -90], [170, -20], [200, 40], [150, 95], [70, 120], [0, 90], [-70, 120], [-150, 110], [-190, 50]]
   },
   {
-    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000,
-    desc: 'Enge City-Schleife mit Haarnadel und Neon-Schrägen. Nasse Spiegelungen, dichter Nebel, hohes Tempo in Kurve.',
-    pts: [[-180, -40], [-150, -110], [-60, -140], [30, -135], [90, -110], [150, -120], [190, -60], [185, 30], [140, 80], [60, 95], [-10, 70], [-70, 95], [-130, 140], [-190, 100], [-210, 20]]
+    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000, groundTex: 'EU43stp2.jpg', groundTint: '#4a4a5e',
+    desc: 'Enger Stadt-Loop mit Neon-Haarnadel und nassem Asphalt — neue Topologie, neue Rhythmen.',
+    pts: [[-200, 10], [-170, -80], [-90, -130], [0, -150], [80, -130], [140, -70], [200, -60], [230, 10], [190, 80], [120, 60], [60, 100], [-20, 140], [-100, 150], [-160, 110], [-210, 60]]
   },
   {
-    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000,
-    desc: 'Schlangelnde Bergpass-Strecke bei Sonnenuntergang. Hohe Kurvenfolge, wenig Platz — für Profis.',
-    pts: [[-220, 20], [-160, -60], [-70, -90], [10, -60], [80, -95], [160, -70], [220, 0], [190, 80], [110, 110], [40, 85], [-30, 115], [-110, 150], [-190, 110], [-230, 60]]
+    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000, groundTex: 'EU43brk2.jpg', groundTint: '#8a9a6a',
+    desc: 'Bergpass-Strecke mit echtem Höhenprofil: Aufstieg, Grat, steile Abfahrt bei Sonnenuntergang.',
+    pts: [[-240, 0, 0], [-170, -70, 10], [-90, -110, 26], [-10, -120, 44], [60, -90, 60], [130, -40, 72], [190, 20, 64], [230, 90, 40], [170, 140, 18], [90, 150, 4], [10, 120, 0], [-60, 90, 0], [-130, 120, 0], [-200, 80, 0]]
   }
 ];
 
@@ -166,9 +166,19 @@ const World = {
     const grp = this.trackGroup;
 
     /* ground */
+    const gTint = def.groundTint || th.ground;
+    const gMat = new THREE.MeshStandardMaterial({ color: gTint, roughness: 1, metalness: 0 });
+    if (def.groundTex) {
+      const gt = new THREE.TextureLoader().load('textures/' + def.groundTex);
+      gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.encoding = THREE.sRGBEncoding;
+      const ext = Math.max(data.bbox.max.x - data.bbox.min.x, data.bbox.max.z - data.bbox.min.z);
+      const rep = clamp(Math.round(ext / 26), 8, 160);
+      gt.repeat.set(rep, rep);
+      gMat.map = gt;
+    }
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(1800, 48),
-      new THREE.MeshStandardMaterial({ color: th.ground, roughness: 1, metalness: 0 })
+      gMat
     );
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.08;
     ground.receiveShadow = true;

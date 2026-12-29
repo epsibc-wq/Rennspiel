@@ -80,11 +80,11 @@
     const steel = std({ color: 0xc4ccd4, metalness: 0.9, roughness: 0.35 });
     for (const side of [1, -1]) {
       const pts = [];
-      for (let i = 0; i < data.N; i += 3) { const o = side * (data.halfW + 2.7); pts.push(new THREE.Vector3(data.P[i].x - data.T[i].z * o, 0, data.P[i].z + data.T[i].x * o)); }
+      for (let i = 0; i < data.N; i += 3) { const o = side * (data.halfW + 2.7); const py = data.P[i].y || 0; pts.push(new THREE.Vector3(data.P[i].x - data.T[i].z * o, py, data.P[i].z + data.T[i].x * o)); }
       const curve = new THREE.CatmullRomCurve3(pts, true);
       for (const y of [0.45, 0.8]) put(grp, new THREE.TubeGeometry(curve, pts.length * 2, 0.11, 6, true), steel, 0, y, 0);
       const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.07, 0.9, 10), steel, pts.length), m = new THREE.Matrix4();
-      pts.forEach((p, i) => posts.setMatrixAt(i, m.makeTranslation(p.x, 0.45, p.z)));
+      pts.forEach((p, i) => posts.setMatrixAt(i, m.makeTranslation(p.x, p.y + 0.45, p.z)));
       grp.add(posts);
     }
   };
@@ -94,7 +94,7 @@
     const def = G.TRACKS.find(t => t.id === id) || G.TRACKS[0];
     def.theme = opt.time;
     const data = build.call(this, id);
-    this.trackGroup.getObjectByName('ground').material.color.set(def.ground).multiplyScalar(opt.time === 'night' ? 0.3 : 1);
+    this.trackGroup.getObjectByName('ground').material.color.set(def.groundTint || def.ground).multiplyScalar(opt.time === 'night' ? 0.3 : 1);
     return data;
   };
 

@@ -3,18 +3,18 @@
 (function () {
   const S = 2.3, sc = a => a.map(p => [p[0] * S, p[1] * S, p[2] || 0]);
   G.TRACKS.push(
-    { id: 'horizontal', name: 'HORIZON-TAL', map: 'horizon', theme: 'day', width: 17, ground: '#b9d860', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'],
-      desc: 'Weites Festivaltal mit Ballons, Windrädern und Blumenfeldern.', stages: ['Festivalgerade', 'Weite Bögen', 'Seeschikanen', 'Hügel-Haarnadel'],
-      pts: sc([[-220, -150], [-80, -160], [60, -155], [160, -170], [230, -110], [190, -50], [240, 10], [225, 100], [150, 150], [80, 110], [40, 40], [-20, 50], [-30, 130], [-90, 170], [-170, 140], [-130, 70], [-190, 40], [-250, -40]]) },
-    { id: 'herbstpass', name: 'HERBSTWALD-PASS', map: 'herbst', theme: 'day', width: 14, ground: '#d9b46a', hills: ['#b7a9c0', '#9a6a55', '#7a4524'],
-      desc: 'Lange Passfahrt durch leuchtenden Herbstwald mit Serpentinen.', stages: ['Waldeinfahrt', 'Serpentinen', 'Kammstraße', 'Abfahrt'],
-      pts: sc([[-230, -130], [-120, -170], [-60, -90], [0, -165], [60, -90], [125, -170], [220, -140], [240, -40], [160, -10], [230, 60], [200, 150], [100, 160], [70, 70], [0, 40], [-40, 150], [-150, 165], [-240, 100], [-160, 20], [-245, -40]]) },
-    { id: 'gletscher', name: 'GLETSCHERPASS', map: 'winter', theme: 'day', width: 14, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'],
-      desc: 'Verschneite Hochgebirgsrunde mit Haarnadeln und Eisschikanen.', stages: ['Talstation', 'Eisschikanen', 'Gipfelkehren', 'Schneefeld'],
-      pts: sc([[-200, -160], [-60, -130], [20, -175], [100, -130], [210, -160], [250, -60], [150, -40], [120, 20], [240, 50], [230, 150], [120, 175], [40, 100], [-30, 160], [-130, 170], [-160, 80], [-60, 30], [-90, -40], [-200, -10], [-250, -90]]) },
-    { id: 'bergpass', name: 'BERGPASS-EXPRESS', map: 'winter', theme: 'day', width: 15, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'],
+    { id: 'horizontal', name: 'HORIZON-TAL', map: 'horizon', theme: 'day', width: 17, ground: '#b9d860', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'], groundTex: 'EU43lef1.jpg', groundTint: '#a9bf8a',
+      desc: 'Weites Festivaltal mit Ballons, Windrädern und Blumenfeldern — neue Topologie von Grund auf.', stages: ['Festivalgerade', 'Weite Bögen', 'Seeschikanen', 'Hügel-Haarnadel'],
+      pts: sc([[-260, -40], [-160, -120], [-40, -150], [80, -140], [180, -100], [240, -20], [200, 60], [120, 100], [40, 140], [-60, 160], [-160, 140], [-230, 80], [-250, 10]]) },
+    { id: 'herbstpass', name: 'HERBSTWALD-PASS', map: 'herbst', theme: 'day', width: 14, ground: '#d9b46a', hills: ['#b7a9c0', '#9a6a55', '#7a4524'], groundTex: 'EU43lef3.jpg', groundTint: '#c98a3a',
+      desc: 'Serpentinen durch leuchtenden Herbstwald mit Höhenprofil — komplett neu konstruiert.', stages: ['Waldeinfahrt', 'Serpentinen', 'Kammstraße', 'Abfahrt'],
+      pts: sc([[-250, -60, 0], [-160, -140, 10], [-60, -170, 24], [40, -160, 36], [130, -120, 46], [200, -60, 52], [230, 20, 40], [180, 90, 22], [100, 130, 8], [20, 150, 0], [-60, 130, 0], [-140, 150, 0], [-220, 100, 0], [-260, 20, 0]]) },
+    { id: 'gletscher', name: 'GLETSCHERPASS', map: 'winter', theme: 'day', width: 14, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'], groundTex: 'EU43stp1.jpg', groundTint: '#dfe8f2',
+      desc: 'Verschneite Hochgebirgsrunde mit Haarnadeln und Eisschikanen — neue Linienführung.', stages: ['Talstation', 'Eisschikanen', 'Gipfelkehren', 'Schneefeld'],
+      pts: sc([[-230, -80, 0], [-150, -150, 12], [-50, -180, 30], [60, -160, 48], [150, -110, 62], [220, -40, 70], [240, 40, 58], [180, 110, 36], [90, 150, 16], [0, 160, 0], [-80, 130, 0], [-150, 150, 0], [-220, 90, 0], [-250, 0, 0]]) },
+    { id: 'bergpass', name: 'BERGPASS-EXPRESS', map: 'winter', theme: 'day', width: 15, ground: '#eef4ff', hills: ['#c6d6ea', '#8ea4c2', '#56708c'], groundTex: 'EU43brk1.jpg', groundTint: '#c8d4e2',
       desc: 'Klettert den Grat hoch, fällt steil ab und fährt mitten durch den Berg — die Berge bilden die Strecke.', stages: ['Talaufstieg', 'Kletterkehren', 'Gipfelridge', 'Steile Abfahrt', 'Bergstunnel', 'Zielgeraden'],
-      pts: sc([[-250, -30, 0], [-190, -110, 8], [-110, -165, 22], [-30, -175, 40], [50, -150, 58], [130, -110, 70], [190, -50, 78], [235, 10, 66], [205, 70, 34], [245, 130, 8], [175, 175, 0], [70, 165, 0], [-10, 120, 0], [-60, 60, 0], [-140, 90, 0], [-215, 40, 0]]) });
+      pts: sc([[-260, 20, 0], [-200, -60, 10], [-120, -120, 28], [-30, -150, 46], [60, -140, 64], [140, -100, 78], [200, -30, 84], [230, 50, 70], [190, 120, 40], [240, 180, 10], [160, 210, 0], [60, 200, 0], [-30, 170, 0], [-110, 140, 0], [-190, 150, 0], [-250, 100, 0]]) });
   G.TRACKS.slice(-4).forEach(t => { t.baseLap = 110000; });
 
   const std = o => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6 }, o));

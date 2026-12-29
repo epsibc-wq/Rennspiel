@@ -132,34 +132,48 @@
       }
     }
     if (def.id === 'bergpass') {
-      // Die Berge bilden die Strecke: Grat-Wände entlang der erhöhten Passagen + Tunnelbohrung im Tal
-      const rock = new THREE.MeshStandardMaterial({ color: 0x9fb2c8, roughness: 0.95 });
-      if (P.mountain) {
-        for (let s = 0; s < data.total; s += 70) {
-          const q = data.at(s);
-          if ((q.y || 0) < 14) continue;
-          for (const side of [1, -1]) {
-            const c = P.mountain.clone(true);
-            c.position.set(q.x - q.tz * (data.halfW + 26) * side, (q.y || 0) - 16, q.z + q.tx * (data.halfW + 26) * side);
-            c.rotation.y = Math.atan2(q.tx, q.tz) + side * 0.5;
-            c.scale.setScalar(rand(0.55, 0.95));
-            grp.add(c);
-          }
+      // Die Berge bilden die Strecke: Grat-Wände + Tunnelbohrung als billige prozedurale Felsen
+      // (keine 188k-Dreieck-Klone — das sprengt den Speicher), mit Nutzer-Stein-Textur
+      const st = new THREE.TextureLoader().load('textures/EU43stp1.jpg');
+      st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(3, 2); st.encoding = THREE.sRGBEncoding;
+      const rockMat = new THREE.MeshStandardMaterial({ color: 0xc2ccd8, map: st, roughness: 0.95, flatShading: true });
+      const mkRock = (r, h, seed) => {
+        const g = new THREE.CylinderGeometry(r * 0.5, r, h, 9, 3);
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+          const a = Math.atan2(z, x);
+          const k = 1 + Math.sin(a * 5 + seed) * 0.18 + Math.sin(y * 0.35 + a * 3) * 0.1;
+          p.setXYZ(i, x * k, y, z * k);
+        }
+        g.computeVertexNormals();
+        return g;
+      };
+      for (let s = 0; s < data.total; s += 240) {
+        const q = data.at(s);
+        if ((q.y || 0) < 14) continue;
+        for (const side of [1, -1]) {
+          const h = rand(50, 85);
+          const m = new THREE.Mesh(mkRock(h * 0.85, h, rand(0, 9)), rockMat);
+          const off = data.halfW + 10 + h * 0.5;
+          m.position.set(q.x - q.tz * off * side, (q.y || 0) - 8, q.z + q.tx * off * side);
+          m.rotation.y = rand(0, TAU);
+          grp.add(m);
         }
       }
       const t0 = data.total * 0.72, t1 = data.total * 0.84;
       for (let s = t0; s < t1; s += 16) {
         const q = data.at(s);
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(data.halfW + 5, 4.5, 10, 28, Math.PI), rock);
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(data.halfW + 5, 4.5, 10, 28, Math.PI), rockMat);
         arch.position.set(q.x, (q.y || 0) - 1, q.z);
         arch.rotation.y = Math.atan2(q.tx, q.tz);
         grp.add(arch);
-        if (P.mountain) for (const side of [1, -1]) {
-          const c = P.mountain.clone(true);
-          c.position.set(q.x - q.tz * (data.halfW + 20) * side, (q.y || 0) - 10, q.z + q.tx * (data.halfW + 20) * side);
-          c.rotation.y = Math.atan2(q.tx, q.tz);
-          c.scale.setScalar(0.8);
-          grp.add(c);
+        for (const side of [1, -1]) {
+          const m = new THREE.Mesh(mkRock(14, 34, rand(0, 9)), rockMat);
+          const off = data.halfW + 6 + 7;
+          m.position.set(q.x - q.tz * off * side, (q.y || 0) - 6, q.z + q.tx * off * side);
+          m.rotation.y = rand(0, TAU);
+          grp.add(m);
         }
       }
     }
