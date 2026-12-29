@@ -66,10 +66,10 @@ const Race = {
     const spacing = Math.max(4, 220 / this.track.N); // sample spacing ~2.2m → rows behind start
     entries.forEach((e, i) => {
       const row = Math.floor(i / 2), col = i % 2;
-      const back = 8 + row * 7;
+      const back = 10 + row * 8.5 + (col ? 1.6 : 0); // versetztes Boxergitter: 2 pro Reihe, Reihen versetzt
       const s = this.track.at(-back);
       const nx = -s.tz, nz = s.tx;
-      const lat = (col ? 1 : -1) * 3.4;
+      const lat = (col ? 1 : -1) * 4.2;
       const car = this.makeCar(e, s.x + nx * lat, s.z + nz * lat);
       this.cars.push(car);
       if (e.isPlayer) this.player = car;

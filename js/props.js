@@ -78,9 +78,10 @@
     let k = 0;
     for (let i = 0; i < N; i++) {
       const s = data.P[randInt(0, data.P.length - 1)];
+      const ta = data.T[data.P.indexOf(s)] || data.T[0];
       const side = i % 2 ? 1 : -1;
-      const off = data.halfW + 6 + Math.random() * 46;
-      const x = s.x - s.tz * off * side + rand(-8, 8), z = s.z + s.tx * off * side + rand(-8, 8);
+      const off = data.halfW + 10 + Math.random() * 46;
+      const x = s.x - ta.z * off * side + ta.x * rand(-6, 6), z = s.z + ta.x * off * side + ta.z * rand(-6, 6);
       const sc = rand(0.7, 1.5);
       Q.setFromEuler(new THREE.Euler(0, Math.random() * Math.PI * 2, 0));
       S.set(sc, sc * rand(0.85, 1.25), sc);
@@ -164,10 +165,6 @@
       const t0 = data.total * 0.72, t1 = data.total * 0.84;
       for (let s = t0; s < t1; s += 16) {
         const q = data.at(s);
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(data.halfW + 5, 4.5, 10, 28, Math.PI), rockMat);
-        arch.position.set(q.x, (q.y || 0) - 1, q.z);
-        arch.rotation.y = Math.atan2(q.tx, q.tz);
-        grp.add(arch);
         for (const side of [1, -1]) {
           const m = new THREE.Mesh(mkRock(14, 34, rand(0, 9)), rockMat);
           const off = data.halfW + 6 + 7;
