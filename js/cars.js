@@ -9,6 +9,7 @@ G.CAR_TYPES = [
   { id: 'gtr', name: 'Nissan GT-R R35', model: 'gtr', paint: 0xd1070f, k: [0.82,0.9,0.66,0.44,-0.66,-0.18,0.1,0.56,1.18], price: 25000, top: 64, accel: 17, grip: 1.28, brake: 19, cls: 'hyper', desc: 'Godzilla: Allrad-Gewalt bis zum Abwinken.' }
 ];
 G.carType = id => G.CAR_TYPES.find(t => t.id === id) || G.CAR_TYPES[0];
+G.migrateProfile();
 
 /* Geheimcodes: Code eingeben → Auto dieser Wahl freischalten (ohne Credits) */
 G.CAR_CODES = { nsx: 'NSX90', rrsport: 'RANGE18', r8lms: 'LMS26', c44: 'C44XX', gtr: 'GTR35', all: 'EPSIMC' };

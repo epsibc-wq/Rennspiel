@@ -53,6 +53,17 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ settings: G.settings, profile: G.profile })); }
   catch (e) { console.warn('save failed', e); }
 }
+/* Alte Fahrzeug-IDs (z.B. 'start') aus dem Profil entfernen — erst aufrufbar wenn G.CAR_TYPES existiert */
+G.migrateProfile = function () {
+  try {
+    if (!G.CAR_TYPES || !G.CAR_TYPES.length) return;
+    const have = id => G.CAR_TYPES.some(t => t.id === id);
+    G.profile.owned = (Array.isArray(G.profile.owned) ? G.profile.owned : []).filter(have);
+    if (!G.profile.owned.length) G.profile.owned = [G.CAR_TYPES[0].id];
+    if (!have(G.profile.car)) G.profile.car = G.profile.owned[0];
+    save();
+  } catch (e) { console.warn('migrate failed', e); }
+};
 function defaultCarCfg() {
   return { hue: 195, accent: '#00e0ff', ride: 30, wheel: 100, spoiler: false, glow: false, glowHue: 300, glass: 55 };
 }
