@@ -95,6 +95,7 @@ const Race = {
       lastIdx: 0, prog: 0, lapDone: 0, lapStart: 0, bestLap: null, gridCrossed: false, isGuestCar: !!(entry.slot === 1 && this.mode === 'mp-host'),
       finished: false, finishTime: null, pos: 1,
       stats: { top: base.top, accel: base.accel, grip: base.grip, brake: base.brake },
+      foot: { L: G.carType(typeId).cls === 'formula' ? 5.6 : (G.carType(typeId).cls === 'hyper' ? 4.7 : (G.carType(typeId).cls === 'muscle' ? 5.0 : 4.5)), W: G.carType(typeId).cls === 'formula' ? 1.8 : 2.0 },
       ai: { phase: Math.random() * TAU, offset: 0, pace: rand(0.96, 1.03) },
       snap: null // for remote interpolation
     };
@@ -353,23 +354,51 @@ const Race = {
       if (a.remote && b.remote) continue;
       const dx = b.x - a.x, dz = b.z - a.z;
       const d2 = dx * dx + dz * dz;
-      const R = 3.3;
-      if (d2 > R * R || d2 < 1e-6) continue;
-      const d = Math.sqrt(d2);
-      const nx = dx / d, nz = dz / d;
-      const overlap = (R - d) / 2;
-      a.x -= nx * overlap; a.z -= nz * overlap;
-      b.x += nx * overlap; b.z += nz * overlap;
-      // impulse along normal
+      const Rmax = 12; // broad-phase: längster Karosseriekörper
+      if (d2 > Rmax * Rmax || d2 < 1e-6) continue;
+      const hit = this.obbHit(a, b);
+      if (!hit) continue;
+      const nx = hit.nx, nz = hit.nz, depth = hit.depth;
+      // Positionskorrektur (gleichmverteilt, damit keine Karte durch die andere rutscht)
+      a.x -= nx * depth * 0.5; a.z -= nz * depth * 0.5;
+      b.x += nx * depth * 0.5; b.z += nz * depth * 0.5;
+      // Impuls entlang der Minimaltrenn-Achse (OBB-SAT), inkl. Tangential-Reibung
       const avn = a.vx * nx + a.vz * nz, bvn = b.vx * nx + b.vz * nz;
-      if (avn - bvn > 0) {
-        const e = 0.35;
-        const imp = (avn - bvn) * (1 + e) / 2;
+      const rel = avn - bvn;
+      if (rel > 0) {
+        const e = 0.3;
+        const imp = rel * (1 + e) / 2;
         a.vx -= nx * imp; a.vz -= nz * imp;
         b.vx += nx * imp; b.vz += nz * imp;
+        const tx = -nz, tz = nx;
+        const at = a.vx * tx + a.vz * tz, bt = b.vx * tx + b.vz * tz;
+        const scr = (at - bt) * 0.1;
+        a.vx -= tx * scr; a.vz -= tz * scr;
+        b.vx += tx * scr; b.vz += tz * scr;
         if ((a.isPlayer || b.isPlayer) && imp > 5) { AudioSys.impact(clamp(imp / 22, 0.1, 1)); this.shake = Math.min(1, this.shake + imp / 26); }
       }
     }
+  },
+
+  /* Orientierte Boxen (SAT, 4 Achsen): echte Karosserie-Form statt Kugel */
+  obbHit(a, b) {
+    const fa = a.foot || { L: 4.5, W: 2.0 }, fb = b.foot || { L: 4.5, W: 2.0 };
+    const axes = [
+      [Math.sin(a.heading), Math.cos(a.heading)], [Math.cos(a.heading), -Math.sin(a.heading)],
+      [Math.sin(b.heading), Math.cos(b.heading)], [Math.cos(b.heading), -Math.sin(b.heading)]
+    ];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    let best = Infinity, bnx = 0, bnz = 0;
+    for (let k = 0; k < 4; k++) {
+      const ax = axes[k][0], az = axes[k][1];
+      const ra = Math.abs(ax * Math.sin(a.heading) + az * Math.cos(a.heading)) * fa.L / 2 + Math.abs(ax * Math.cos(a.heading) - az * Math.sin(a.heading)) * fa.W / 2;
+      const rb = Math.abs(ax * Math.sin(b.heading) + az * Math.cos(b.heading)) * fb.L / 2 + Math.abs(ax * Math.cos(b.heading) - az * Math.sin(b.heading)) * fb.W / 2;
+      const proj = dx * ax + dz * az;
+      const ov = ra + rb - Math.abs(proj);
+      if (ov <= 0) return null;
+      if (ov < best) { best = ov; const s = proj >= 0 ? 1 : -1; bnx = ax * s; bnz = az * s; }
+    }
+    return { nx: bnx, nz: bnz, depth: best };
   },
 
   trackProgress() {
