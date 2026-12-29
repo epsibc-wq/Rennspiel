@@ -2,9 +2,9 @@
 'use strict';
 (function () {
   const MAPS = {
-    sonnenring: { map: 'alpen', name: 'ALPENRING', desc: 'Bergsee, Fichtenwald und Felsen unter schneebedeckten Gipfeln.', ground: '#8fb574', hills: ['#8ea6bd', '#56728a', '#2f4d3a'] },
-    neonschleife: { map: 'kueste', name: 'KÜSTENSTRASSE', desc: 'Enge Kurven direkt am Meer.', ground: '#c9c08a', hills: ['#9db8cf', '#7794a3', '#5c7a55'] },
-    alpenjaeger: { map: 'canyon', name: 'REDROCK CANYON', desc: 'Kurvenreiche Piste zwischen roten Tafelbergen.', ground: '#ff8a62', hills: ['#c99a8c', '#b0654a', '#8a4028'] }
+    sonnenring: { map: 'alpen' },
+    neonschleife: { map: 'kueste' },
+    alpenjaeger: { map: 'canyon' }
   };
   G.TRACKS.forEach(t => Object.assign(t, MAPS[t.id]));
   const opt = { time: 'day', gearbox: 'auto' };
