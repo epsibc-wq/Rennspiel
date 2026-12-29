@@ -176,6 +176,58 @@ const TEX = (() => {
     for (let i = 0; i < 8; i++) { const y = rnd(0, h); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y + rnd(-4, 4)); c.stroke(); }
   });
 
+  /* ---- Innenraum: Leder (Korn + Doppelnaht) ---- */
+  T.leather = () => tex('leather', 256, 256, (c, w, h) => {
+    c.fillStyle = '#191512'; c.fillRect(0, 0, w, h);
+    // Zellular-Korn: zufällige Häutchen
+    for (let i = 0; i < 2600; i++) {
+      const x = rnd(0, w), y = rnd(0, h), r = rnd(1.5, 4);
+      c.globalAlpha = rnd(0.05, 0.16);
+      c.fillStyle = Math.random() < 0.5 ? '#000' : '#3a322b';
+      c.beginPath(); c.ellipse(x, y, r, r * 0.7, rnd(0, 3.2), 0, TAU); c.fill();
+    }
+    // Doppelnaht: zwei gestrichelte Linien im Raster
+    c.globalAlpha = 1; c.lineWidth = 1.4; c.setLineDash([4, 3]);
+    c.strokeStyle = 'rgba(190,170,140,0.55)';
+    for (const y of [40, 44, 212, 216]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    c.setLineDash([]);
+  });
+  /* ---- Innenraum: InstrumentCluster (emissiv) ---- */
+  T.dash = () => tex('dash', 256, 128, (c, w, h) => {
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    const gauge = (cx, cy, r, col, label) => {
+      c.strokeStyle = col; c.lineWidth = 3; c.globalAlpha = 0.9;
+      c.beginPath(); c.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); c.stroke();
+      c.lineWidth = 1; c.globalAlpha = 0.5;
+      for (let i = 0; i <= 8; i++) {
+        const a = Math.PI * 0.75 + (Math.PI * 1.5) * i / 8;
+        c.beginPath(); c.moveTo(cx + Math.cos(a) * r * 0.8, cy + Math.sin(a) * r * 0.8);
+        c.lineTo(cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95); c.stroke();
+      }
+      c.globalAlpha = 1; c.fillStyle = col; c.font = 'bold 13px monospace'; c.textAlign = 'center';
+      c.fillText(label, cx, cy + 4);
+    };
+    gauge(64, 64, 40, '#ff3355', 'km/h');
+    gauge(192, 64, 40, '#33ff88', 'rpm');
+    c.fillStyle = '#ffcc33'; c.globalAlpha = 0.8;
+    for (let i = 0; i < 6; i++) c.fillRect(118 + (i % 3) * 8, 40 + ((i / 3) | 0) * 14, 5, 5);
+    c.globalAlpha = 1;
+  });
+  /* ---- Wildblume (Alpha-Blätter) ---- */
+  T.flower = () => tex('flower', 64, 64, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    const cols = ['#ffd23e', '#ff6fa5', '#ffffff', '#7fb2ff'];
+    for (let f = 0; f < 4; f++) {
+      const cx = 8 + f * 16, cy = 40;
+      c.fillStyle = '#3f7d3a'; c.fillRect(cx - 1, cy, 2, 24);
+      c.fillStyle = cols[f];
+      for (let p = 0; p < 6; p++) {
+        const a = p * TAU / 6;
+        c.beginPath(); c.ellipse(cx + Math.cos(a) * 5, cy - 6 + Math.sin(a) * 5, 3.4, 2.2, a, 0, TAU); c.fill();
+      }
+      c.fillStyle = '#ffaa00'; c.beginPath(); c.arc(cx, cy - 6, 2.2, 0, TAU); c.fill();
+    }
+  });
   /* ---- tire tread ---- */
   T.tread = () => tex('tread', 128, 128, (c, w, h) => {
     c.fillStyle = '#101013'; c.fillRect(0, 0, w, h);

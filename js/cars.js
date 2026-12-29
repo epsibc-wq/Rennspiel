@@ -36,7 +36,7 @@ G.buildCarMesh = function (typeId, cfg) {
   group.add(bodyGroup);
   const paint = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.04, color: cfg.custom || !t.paint ? hslColor(cfg.hue, 0.8, 0.48) : new THREE.Color(t.paint).convertSRGBToLinear(), metalness: 0.85, roughness: 0.22, roughnessMap: TEX.flake(), envMapIntensity: 1.6 });
   const accentMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.accent || '#00e0ff'), metalness: 0.6, roughness: 0.35, emissive: new THREE.Color(cfg.accent || '#00e0ff'), emissiveIntensity: 0.25 });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a0f18, metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.55 + (cfg.glass ?? 55) / 100 * 0.4, envMapIntensity: 1.6 });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a0f18, metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.35 + (cfg.glass ?? 55) / 100 * 0.5, envMapIntensity: 1.6 });
   const treadTex = TEX.tread(); treadTex.repeat.set(1, 4);
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.95, side: THREE.DoubleSide, map: treadTex, bumpMap: treadTex, bumpScale: 0.02 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff6e0, emissiveIntensity: 2.6 });
@@ -151,6 +151,34 @@ G.buildCarMesh = function (typeId, cfg) {
       decal.rotation.y = s * Math.PI / 2;
       bodyGroup.add(decal);
     }
+  }
+  /* ---- Innenraum: Leder-Cockpit (durch Glas & im Cockpit-View sichtbar) ---- */
+  {
+    const leath = new THREE.MeshStandardMaterial({ map: TEX.leather(), bumpMap: TEX.leather(), bumpScale: 0.012, roughness: 0.72, metalness: 0.05 });
+    const cluster = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: TEX.dash(), emissiveIntensity: 1.5, roughness: 0.4 });
+    const cabin = t.cls === 'formula' ? 0.15 : 0;
+    add(new THREE.BoxGeometry(W * 0.86, 0.16, 0.5), leath, 0, 0.72, 0.62 + cabin);           // Armaturenbrett
+    const scr = add(new THREE.PlaneGeometry(0.52, 0.26), cluster, 0, 0.87, 0.5 + cabin);     // Instrumente
+    scr.rotation.x = -0.5;
+    const swG = new THREE.Group(); swG.position.set(0, 0.8, 0.36 + cabin); swG.rotation.x = -1.15; bodyGroup.add(swG);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.028, 10, 24), leath); swG.add(rim);
+    for (let i = 0; i < 3; i++) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.17, 0.02), trim);
+      sp.position.set(Math.cos(i * TAU / 3) * 0.09, Math.sin(i * TAU / 3) * 0.09, 0);
+      sp.rotation.z = i * TAU / 3 - Math.PI / 2; swG.add(sp);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 12).rotateX(Math.PI / 2), accentMat); swG.add(hub);
+    for (const s of [1, -1]) {                                                                 // Sitze
+      add(new THREE.BoxGeometry(0.5, 0.12, 0.5), leath, s * W * 0.22, 0.58, -0.3 + cabin);
+      const back = add(new THREE.BoxGeometry(0.5, 0.52, 0.1), leath, s * W * 0.22, 0.82, -0.56 + cabin);
+      back.rotation.x = -0.12;
+      add(new THREE.BoxGeometry(0.26, 0.16, 0.09), leath, s * W * 0.22, 1.12, -0.52 + cabin);
+    }
+    add(new THREE.BoxGeometry(0.24, 0.14, 0.9), leath, 0, 0.6, cabin);                           // Mittelkonsole
+    add(new THREE.SphereGeometry(0.045, 10, 8), accentMat, 0, 0.7, 0.15 + cabin);                 // Schalthebel
+    add(new THREE.BoxGeometry(W * 0.8, 0.02, 1.6), new THREE.MeshStandardMaterial({ color: 0x14120f, roughness: 1 }), 0, 0.44, -0.3 + cabin); // Fußraum
+    if (t.cls !== 'formula') for (const s of [1, -1])                                              // Türkarten
+      add(new THREE.BoxGeometry(0.05, 0.34, 1.5), leath, s * (W / 2 - 0.06), 0.72, -0.35 + cabin);
   }
   /* underglow */
   let glowMesh = null;

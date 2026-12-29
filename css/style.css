@@ -228,3 +228,16 @@ body{font-family:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif}
 #wrongway{position:fixed;top:32%;left:50%;transform:translateX(-50%);background:#e8112dee;color:#fff;padding:16px 34px;font:italic 900 32px sans-serif;text-align:center;white-space:nowrap;z-index:7;border:3px solid #fff}
 #wrongway small{display:block;font-size:15px}
 body.cockpit #drivebar,body.cockpit #minimap,body.cockpit .minimap{visibility:hidden}
+
+/* ===== Design-Polish: Hover/Active/Focus, Scrollbars, Titel-Glow ===== */
+button{transition:transform .12s ease,filter .12s ease,background-color .15s ease,border-color .15s ease}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.track-card:hover,.car-card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.car-card{transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
+*::-webkit-scrollbar-track{background:transparent}
+@keyframes titleGlow{0%,100%{filter:drop-shadow(0 0 16px rgba(255,210,62,.22))}50%{filter:drop-shadow(0 0 34px rgba(255,45,120,.32))}}
+.title-big{animation:titleGlow 4.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

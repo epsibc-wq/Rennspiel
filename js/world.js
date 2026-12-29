@@ -495,11 +495,53 @@ const World = {
     return out;
   },
 
+  /* Wildblumen + Sträucher: gekreuzte Alpha-Flächen & flache Klumpen, instanced */
+  addGroundCover(grp, data, kind) {
+    const dry = kind === 'dry';
+    const q = G.settings.quality;
+    const n = q === 'niedrig' ? 90 : q === 'mittel' ? 220 : 360;
+    const pts = this.scatterPoints(data, n, data.halfW + 3, 140);
+    const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3();
+    if (!dry) {
+    const flTex = TEX.flower();
+    const flMat = new THREE.MeshStandardMaterial({ map: flTex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 });
+    const flGeo = new THREE.PlaneGeometry(1.0, 1.0);
+    const fIM = new THREE.InstancedMesh(flGeo, flMat, Math.max(1, pts.length * 2));
+    let fi = 0;
+    pts.forEach(p => {
+      for (let k = 0; k < 2; k++) {
+        const s = 0.7 + p.r * 0.8;
+        ps.set(p.x, s * 0.5, p.z);
+        qt.setFromAxisAngle(up, p.r * TAU + k * Math.PI / 2);
+        sc.set(s, s, s);
+        m.compose(ps, qt, sc); fIM.setMatrixAt(fi++, m);
+      }
+    });
+    fIM.count = fi; fIM.instanceMatrix.needsUpdate = true; grp.add(fIM);
+    }
+    const sPts = this.scatterPoints(data, Math.floor(pts.length * 0.6), data.halfW + 6, 220);
+    const shGeo = new THREE.IcosahedronGeometry(0.5, 1);
+    const shMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true });
+    const sIM = new THREE.InstancedMesh(shGeo, shMat, Math.max(1, sPts.length));
+    const col = new THREE.Color();
+    sPts.forEach((p, i) => {
+      const s = 0.8 + p.r * 1.6;
+      ps.set(p.x, s * 0.28, p.z); sc.set(s, s * 0.62, s);
+      qt.setFromAxisAngle(up, p.r * TAU);
+      m.compose(ps, qt, sc); sIM.setMatrixAt(i, m);
+      col.setHSL(dry ? 0.10 + p.r * 0.05 : kind === 'dusk' ? 0.24 + p.r * 0.06 : 0.28 + p.r * 0.08, dry ? 0.32 : 0.45, 0.28 + p.r * 0.12);
+      sIM.setColorAt(i, col);
+    });
+    sIM.count = sPts.length; sIM.instanceMatrix.needsUpdate = true;
+    if (sIM.instanceColor) sIM.instanceColor.needsUpdate = true;
+    grp.add(sIM);
+  },
   buildDayScenery(grp, data) {
     const q = G.settings.quality;
     const nTrees = q === 'niedrig' ? 120 : q === 'mittel' ? 260 : 420;
     const pts = this.scatterPoints(data, nTrees, data.halfW + 10, 320);
     this.addTrees(grp, pts, false);
+    this.addGroundCover(grp, data, 'day');
     // grandstands with crowd dots on two straights
     this.buildGrandstands(grp, data);
   },
@@ -673,6 +715,7 @@ const World = {
     const nT = q === 'niedrig' ? 90 : 220;
     const pts = this.scatterPoints(data, nT, data.halfW + 8, 260);
     this.addTrees(grp, pts, true);
+    this.addGroundCover(grp, data, 'dusk');
     // rocks
     const nR = q === 'niedrig' ? 30 : 80;
     const rPts = this.scatterPoints(data, nR, data.halfW + 6, 300);

@@ -196,6 +196,11 @@ const Main = {
 
   /* ---------- UI wiring ---------- */
   wireUI() {
+    /* Tab-Wechsel/Handy-Lock: Tasten freigeben, Motor stumm schalten */
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { Race.keys = {}; if (Race.state === 'running') AudioSys.engineOff(); }
+      else if (Race.state === 'running') AudioSys.engineOn();
+    });
     this.renderTrackLists();
     $('#btn-sp').onclick = () => { this.renderTrackLists(); this.show('scr-sp'); };
     $('#btn-mp').onclick = () => this.show('scr-mp');

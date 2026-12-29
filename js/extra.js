@@ -67,6 +67,7 @@
     spots(def.map === 'canyon' ? 90 : 35, 12, 120).forEach(s => { const r = 1.5 + s.r * 4; put(grp, rock(r, 0), stone, s.x, r * 0.25, s.z).scale.y = 0.7; });
     if (def.map === 'canyon') spots(16, 45, 999).forEach(s => { const h = 25 + s.r * 45; put(grp, rock(12 + s.r * 14, h, true), stone, s.x, h / 2, s.z); });
     else this.addTrees(grp, spots(def.map === 'kueste' ? 260 : 750, 9, 999), def.map === 'alpen' || def.map === 'winter');
+    this.addGroundCover(grp, data, def.map === 'canyon' ? 'dry' : (def.map === 'alpen' || def.map === 'winter' ? 'day' : 'dusk'));
     if (def.map !== 'canyon') {
       const water = std({ color: night ? 0x061a2a : 0x13708a, roughness: 0.08, metalness: 0.85 });
       const sea = def.map === 'kueste';
