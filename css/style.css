@@ -177,3 +177,38 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-ra
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;background:rgba(10,12,20,.92);border:1px solid var(--acc);
   color:var(--txt);padding:12px 22px;border-radius:12px;font-size:14px;box-shadow:0 0 30px rgba(0,224,255,.25);max-width:90vw;text-align:center}
 #credit-foot{position:fixed;right:10px;top:8px;z-index:50;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.28);pointer-events:none}
+/* Motorsport-Design */
+:root{--acc:#ffd21f;--acc2:#e8112d;--r:4px}
+body{font-family:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif}
+.screen{background:linear-gradient(100deg,rgba(8,8,10,.94),rgba(8,8,10,.4) 70%,rgba(232,17,45,.3))}
+.panel{background:repeating-linear-gradient(45deg,#121216 0 4px,#17171c 4px 8px);border-radius:4px;border-top:6px solid var(--acc2)}
+.panel::after{content:"";display:block;height:12px;margin-top:18px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/12px 12px}
+.btn{border-radius:2px;transform:skewX(-8deg);font-style:italic;font-weight:800;border-left:5px solid var(--acc2)}
+.btn:hover{background:var(--acc2);color:#fff}
+#drivebar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;pointer-events:auto;z-index:6}
+#drivebar b{font:italic 900 48px/1 Impact,sans-serif;color:var(--acc);min-width:44px;text-align:center;text-shadow:0 0 12px #000}
+#drivebar button{background:#111c;color:#fff;border:1px solid #fff4;border-bottom:3px solid var(--acc2);padding:10px 14px;font-weight:800;cursor:pointer}
+#ampel{position:fixed;top:78px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:240px;padding:12px;background:#0b0b0ddd;border:2px solid #333;border-radius:12px;z-index:6}
+#ampel i{width:46px;height:46px;border-radius:50%;background:radial-gradient(#333,#151515)}
+#ampel i.red{background:radial-gradient(#ff8a80,#e0001b);box-shadow:0 0 24px #ff1030}
+#ampel i.go{background:radial-gradient(#b6ffc8,#00c853);box-shadow:0 0 24px #30ff70}
+#ampel span{width:100%;text-align:center;font-size:12px;color:#bbb}
+
+/* einheitliche Menüs */
+.screen select,.screen input[type=text],.screen input:not([type]){background:#1d1d23;color:#fff;border:1px solid #fff3;border-bottom:3px solid var(--acc2);border-radius:2px;padding:9px 12px;font:700 15px inherit}
+.screen input[type=range]{accent-color:var(--acc2)}
+.switch input:checked+.slider-t{background:var(--acc2)}
+.track-card,.car-card{border-radius:2px!important;border:2px solid #ffffff1c!important;cursor:pointer;transition:.15s}
+.track-card:hover,.car-card:hover,.track-card.sel,.car-card.sel{border-color:var(--acc)!important;box-shadow:0 0 18px #ffd21f55}
+.screen :focus-visible{outline:3px solid var(--acc)!important;outline-offset:3px}
+.panel h2{background:none;color:#fff;border-left:8px solid var(--acc2);padding-left:14px}
+#tacho{position:fixed;left:50%;top:76px;transform:translateX(-50%);text-align:center;z-index:6;font:italic 900 16px sans-serif;text-shadow:0 0 6px #000}
+#tacho div{display:flex;gap:4px;padding:8px;background:#000b;border-radius:4px}
+#tacho i{width:16px;height:22px;background:#333;transform:skewX(-12deg)}
+#tacho i.g{background:#23e26b}#tacho i.y{background:#ffd21f}#tacho i.r{background:#ff1f3d}
+#tacho.shift div{animation:blink .16s steps(2) infinite}
+#tacho.shift span{color:var(--acc);font-size:22px}
+@keyframes blink{50%{background:#e8112d}}
+#wrongway{position:fixed;top:32%;left:50%;transform:translateX(-50%);background:#e8112dee;color:#fff;padding:16px 34px;font:italic 900 32px sans-serif;text-align:center;white-space:nowrap;z-index:7;border:3px solid #fff}
+#wrongway small{display:block;font-size:15px}
+body.cockpit #drivebar,body.cockpit #minimap,body.cockpit .minimap{visibility:hidden}

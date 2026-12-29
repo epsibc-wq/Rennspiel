@@ -30,7 +30,9 @@ const Race = {
     this.skillKey = opts.skillKey;
     this.track = World.buildTrack(opts.trackId);
     this.prepareMinimap();
+    this.cars.forEach(c => World.scene.remove(c.mesh.group));
     this.cars = [];
+    this.player = null;
     this.state = 'countdown';
     this.cdT = 3.6; this.lastCdShown = -1;
     this.raceTime = 0; this.raceStart = 0;
@@ -57,7 +59,7 @@ const Race = {
     else if (this.mode !== 'demo') entries.push({ name: G.profile.name || 'DU', typeId: G.profile.car, cfg: carCfgOf(G.profile.car), slot: 0, isPlayer: true });
     for (let i = 0; i < nBots; i++) {
       const type = G.CAR_TYPES[randInt(0, Math.min(G.CAR_TYPES.length - 1, 1 + Math.floor(i / 3)))];
-      entries.push({ name: BOT_NAMES[i % BOT_NAMES.length], typeId: type.id, cfg: defaultCarCfg(), slot: 100 + i, isBot: true });
+      entries.push({ name: BOT_NAMES[i % BOT_NAMES.length], typeId: type.id, cfg: Object.assign(defaultCarCfg(), { hue: (i * 47 + 5) % 360, accent: ['#ffffff', '#ffc23d', '#ff2d78', '#00e0ff'][i % 4], spoiler: i % 3 === 0 }), slot: 100 + i, isBot: true });
     }
     // grid: player/roster at front rows, alternating left/right; bots behind
     entries.sort((a, b) => (a.isPlayer ? -1 : 0) - (b.isPlayer ? -1 : 0) || a.slot - b.slot);
@@ -93,7 +95,7 @@ const Race = {
       lastIdx: 0, prog: 0, lapDone: 0, lapStart: 0, bestLap: null, gridCrossed: false, isGuestCar: !!(entry.slot === 1 && this.mode === 'mp-host'),
       finished: false, finishTime: null, pos: 1,
       stats: { top: base.top, accel: base.accel, grip: base.grip, brake: base.brake },
-      ai: { phase: Math.random() * TAU, offset: 0, offsetT: 0, wobble: 0 },
+      ai: { phase: Math.random() * TAU, offset: 0, pace: rand(0.96, 1.03) },
       snap: null // for remote interpolation
     };
   },
@@ -135,7 +137,7 @@ const Race = {
     const down = k['s'] || k['arrowdown'] || k['touch_brake'];
     const left = k['a'] || k['arrowleft'] || k['touch_left'];
     const right = k['d'] || k['arrowright'] || k['touch_right'];
-    inp.strTarget = (left ? -1 : 0) + (right ? 1 : 0);
+    inp.strTarget = (left ? 1 : 0) - (right ? 1 : 0); // +1 dreht nach links
     inp.str += (inp.strTarget - inp.str) * Math.min(1, dt * 9);
     inp.thr = up ? 1 : 0;
     inp.brk = down ? 1 : 0;
@@ -207,7 +209,8 @@ const Race = {
     // finish detection
     if (this.state === 'running' && this.player && this.player.finished && !this._finishHandled) {
       this._finishHandled = true;
-      setTimeout(() => this.endRace(), this.mode === 'menu' ? 1e9 : 1400);
+      const me = this.player;
+      setTimeout(() => { if (this.player === me) this.endRace(); }, 1400);
     }
   },
   vLongOf(car) { return car.vx * Math.sin(car.heading) + car.vz * Math.cos(car.heading); },
@@ -289,13 +292,11 @@ const Race = {
   },
 
   botInput(car, dt) {
-    const td = this.track;
+    const td = this.track, N = td.N, spacing = td.total / N;
     const skill = G.SKILLS[this.skillKey];
     const ai = car.ai;
     const now = performance.now() / 1000;
-    // nearest sample (windowed)
     let best = 1e9, bi = car.lastIdx;
-    const N = td.N;
     for (let o = -30; o <= 45; o++) {
       const i = ((car.lastIdx + o) % N + N) % N;
       const dx = td.P[i].x - car.x, dz = td.P[i].z - car.z;
@@ -303,45 +304,44 @@ const Race = {
       if (d2 < best) { best = d2; bi = i; }
     }
     car.lastIdx = bi;
-    const spacing = td.total / N;
-    const lookM = clamp(7 + Math.hypot(car.vx, car.vz) * 0.6, 11, 60) * skill.look;
-    const ahead = Math.round(lookM / spacing);
-    const ti = (bi + ahead) % N;
-    // curvature ahead (signed approx via tangent cross)
-    let kMax = 0, kSign = 0;
-    for (let o = 0; o < 26; o++) {
-      const i = (bi + o * 2) % N;
-      const k = td.K[i];
-      if (k > kMax) { kMax = k; const t0 = td.T[(i - 2 + N) % N], t1 = td.T[(i + 2) % N]; kSign = Math.sign(t0.x * t1.z - t0.z * t1.x) || 1; }
+    const vLong = this.vLongOf(car);
+    // Kurvenrichtung: +1 heißt, die Innenseite liegt bei positivem Versatz
+    const turn = i => { const a = td.T[(i - 2 + N) % N], b = td.T[(i + 2) % N]; return (Math.sign(a.x * b.z - a.z * b.x) || 1) * clamp(td.K[i % N] * 45, 0, 1); };
+    // Ideallinie: außen anfahren, innen durch den Scheitel
+    const here = turn((bi + Math.round(14 / spacing)) % N), later = turn((bi + Math.round(45 / spacing)) % N);
+    let line = (here - later * (1 - Math.abs(here)) * 0.8) * (td.halfW - 2.4) * skill.line + Math.sin(now * 0.7 + ai.phase) * skill.noise * 1.8;
+
+    // Bremspunkt: für jede Kurve voraus prüfen, ob man noch rechtzeitig verzögern kann
+    const top = car.stats.top * skill.top * ai.pace;
+    let vTarget = top;
+    for (let o = 0; o < 70; o++) {
+      const k = Math.max(td.K[(bi + o) % N], 0.002);
+      const corner = Math.min(skill.latG * 1.25 / k, (2 / k) ** 2);
+      vTarget = Math.min(vTarget, Math.sqrt(corner + 2 * car.stats.brake * 0.6 * Math.max(0, o * spacing - 5)));
     }
-    // racing line: aim inside on corners, else near center with wobble
-    ai.wobble = Math.sin(now * 0.7 + ai.phase) * skill.noise * 2.2;
-    const lineTarget = -kSign * clamp(kMax * 55, 0, 1) * (td.halfW - 2.4) * skill.line + ai.wobble;
-    ai.offset += (lineTarget - ai.offset) * Math.min(1, dt * 2.2);
-    const tp = td.P[ti];
-    const tT = td.T[ti];
-    const tx = tp.x + (-tT.z) * ai.offset, tz = tp.z + tT.x * ai.offset;
-    // steer toward target
-    const angTo = Math.atan2(tx - car.x, tz - car.z);
-    const diff = normAng(angTo - car.heading);
-    let str = clamp(diff * (1.6 + skill.look), -1, 1);
-    // simple car avoidance
+
+    // Überholen: an langsameren Autos direkt voraus seitlich vorbeiziehen
+    const t = td.T[bi], p = td.P[bi];
+    const lat = c => (c.x - p.x) * -t.z + (c.z - p.z) * t.x;
     for (const other of this.cars) {
       if (other === car) continue;
       const dx = other.x - car.x, dz = other.z - car.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 9) {
-        const fwdDot = (dx * Math.sin(car.heading) + dz * Math.cos(car.heading)) / (dist || 1);
-        if (fwdDot > 0.55) str += (dx * Math.cos(car.heading) - dz * Math.sin(car.heading) > 0 ? -1 : 1) * 0.5 * (1 - dist / 9);
-      }
+      const ahead = dx * t.x + dz * t.z, side = lat(other) - lat(car);
+      if (ahead < 0 || ahead > 8 + Math.max(0, vLong) * 0.5 || Math.abs(line - lat(other)) > 3.6) continue;
+      const dir = lat(other) > 0 ? -1 : 1;
+      line = lat(other) + dir * 4;
+      // noch direkt dahinter und zu nah: kurz anpassen statt auffahren
+      if (ahead < 6 && Math.abs(side) < 2.4) vTarget = Math.min(vTarget, Math.max(8, this.vLongOf(other) + 1));
     }
-    str = clamp(str, -1, 1);
-    // speed target from curvature
-    const vTarget = Math.min(car.stats.top * skill.top, Math.sqrt(skill.latG / Math.max(kMax, 0.0015)));
-    const vLong = this.vLongOf(car);
-    const thr = vLong < vTarget ? 1 : 0;
-    const brk = vLong > vTarget * 1.14 ? 0.8 : 0;
-    return { thr, brk, str, hb: false };
+    line = clamp(line, -(td.halfW - 1.8), td.halfW - 1.8);
+    ai.offset += (line - ai.offset) * Math.min(1, dt * 3);
+
+    const lookM = clamp(6 + Math.max(0, vLong) * 0.42, 9, 34) * skill.look;
+    const ti = (bi + Math.round(lookM / spacing)) % N;
+    const tp = td.P[ti], tT = td.T[ti];
+    const diff = normAng(Math.atan2(tp.x - tT.z * ai.offset - car.x, tp.z + tT.x * ai.offset - car.z) - car.heading);
+    const str = clamp(diff * (2 + skill.look), -1, 1);
+    return { thr: vLong < vTarget ? 1 : 0, brk: vLong > vTarget * 1.05 ? 1 : 0, str, hb: false };
   },
 
   collisions(dt) {
@@ -418,8 +418,8 @@ const Race = {
       if (a.finished && b.finished) return a.finishTime - b.finishTime;
       if (a.finished) return -1;
       if (b.finished) return 1;
-      if (b.lapDone !== a.lapDone) return b.lapDone - a.lapDone;
-      return b.prog - a.prog;
+      const dist = c => c.lapDone + c.prog - (c.gridCrossed || c.prog < 0.5 ? 0 : 1);
+      return dist(b) - dist(a);
     });
     sorted.forEach((c, i) => { c.pos = i + 1; });
   },

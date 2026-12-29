@@ -94,7 +94,7 @@ const Net = {
     if (!d || typeof d !== 'object') return;
     switch (d.t) {
       case 'join': // HOST received guest hello
-        this.guestName = String(d.name || 'Gast').slice(0, 18);
+        this.guestName = String(d.name || 'Gast').replace(/[<>&]/g, '').slice(0, 18);
         this.guestTypeId = G.CAR_TYPES.find(t => t.id === d.typeId) ? d.typeId : 'start';
         this.guestCfg = d.cfg && typeof d.cfg === 'object' ? d.cfg : defaultCarCfg();
         Main.onGuestJoined(this.guestName);
@@ -125,6 +125,7 @@ const Net = {
     this.ready = false;
     this.conn = null;
     this.lastSnap = null;
+    this.guestInp = { thr: 0, brk: 0, str: 0, hb: false };
     if (inRace) {
       if (wasHost) {
         toast('Gegner hat das Rennen verlassen — du fährst weiter (Bots füllen).');

@@ -278,9 +278,9 @@ const Main = {
       { name: G.profile.name || 'HOST', typeId: G.profile.car, cfg: carCfgOf(G.profile.car), slot: 0 },
       { name: Net.guestName || 'GAST', typeId: Net.guestTypeId, cfg: Net.guestCfg || defaultCarCfg(), slot: 1 }
     ];
-    Net.send({ t: 'start', trackId, laps, skillKey, youSlot: 1, cars: roster });
     this.selectedTrack = trackId;
     Race.start({ mode: 'mp-host', trackId, laps, skillKey, bots, roster, youSlot: 0 });
+    Net.send({ t: 'start', trackId, laps, skillKey, youSlot: 1, cars: Race.cars.map(c => ({ name: c.name, typeId: c.typeId, cfg: c.cfg, slot: c.id })) });
     $('#hud').hidden = false;
     $('#touch-controls').hidden = !('ontouchstart' in window);
     toast('Rennen gestartet!');
@@ -316,7 +316,7 @@ const Main = {
     const tbl = $('#res-table');
     tbl.innerHTML = rows.map(r => {
       const me = r.slot === mySlot;
-      return '<tr' + (me ? ' class="me"' : '') + '><td class="pos' + (r.pos === 1 ? ' first' : '') + '">P' + r.pos + '</td><td>' + (me ? 'DU' : r.name) + '</td><td>' + (r.time != null ? fmtTime(r.time) : '—') + '</td><td class="dim">' + (r.best != null ? fmtTime(r.best) : '—') + '</td></tr>';
+      return '<tr' + (me ? ' class="me"' : '') + '><td class="pos' + (r.pos === 1 ? ' first' : '') + '">P' + r.pos + '</td><td>' + (me ? 'DU' : String(r.name).replace(/[<>&]/g, '')) + '</td><td>' + (r.time != null ? fmtTime(r.time) : '—') + '</td><td class="dim">' + (r.best != null ? fmtTime(r.best) : '—') + '</td></tr>';
     }).join('');
     const pos = rows.find(r => r.slot === mySlot);
     $('#res-title').textContent = pos && pos.pos === 1 ? 'SIEG!' : 'ERGEBNIS — P' + (pos ? pos.pos : '?');

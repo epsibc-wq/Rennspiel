@@ -24,7 +24,7 @@ const THEMES = {
   day: {
     skyTop: '#1d5fc4', skyHor: '#cfe3ff', skyLow: '#8faed0', fog: '#c8dcf5', fogMul: 1.0,
     ground: '#3f7d3a', sunColor: '#fff3e0', sunIntensity: 1.15, hemiSky: '#bcd8ff', hemiGround: '#3a5d33', hemiIntensity: 0.55,
-    sunPos: [180, 260, 120], roadRough: 0.85, roadMetal: 0.05, reflStrength: 0.16, stars: 0,
+    sunPos: [180, 260, 120], roadRough: 0.85, roadMetal: 0.05, reflStrength: 0.06, stars: 0,
     barrier: '#dfe4ea', barrierEmissive: '#000000', grade: { sh: [0.98, 1.0, 1.06], hi: [1.04, 1.0, 0.96], sat: 1.04, vig: 0.18 }
   },
   night: {
@@ -36,7 +36,7 @@ const THEMES = {
   dusk: {
     skyTop: '#2b1a4d', skyHor: '#ff8a45', skyLow: '#3a2440', fog: '#54304a', fogMul: 1.7,
     ground: '#46583a', sunColor: '#ffb070', sunIntensity: 0.95, hemiSky: '#7a5aa0', hemiGround: '#2e3a26', hemiIntensity: 0.5,
-    sunPos: [-260, 90, -60], roadRough: 0.6, roadMetal: 0.15, reflStrength: 0.24, stars: 220,
+    sunPos: [-260, 90, -60], roadRough: 0.6, roadMetal: 0.15, reflStrength: 0.14, stars: 220,
     barrier: '#e8e0d0', barrierEmissive: '#000000', grade: { sh: [0.95, 0.96, 1.1], hi: [1.12, 1.0, 0.9], sat: 1.1, vig: 0.26 }
   }
 };
@@ -68,6 +68,8 @@ const World = {
     this.sun.shadow.camera.top = 320; this.sun.shadow.camera.bottom = -320;
     this.sun.shadow.camera.far = 900;
     this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.castShadow = G.settings.shadows;
     this.scene.add(this.sun); this.scene.add(this.sun.target);
     this.post = PostFX; // Objekt-Literal, keine Klasse
     this.reflRT = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, type: THREE.HalfFloatType, format: THREE.RGBAFormat });
@@ -103,7 +105,6 @@ const World = {
   /* ---------- sky / environment ---------- */
   buildSky(themeKey) {
     this.themeKey = themeKey;
-    const rnd = (a, b) => a + Math.random() * (b - a);
     const th = THEMES[themeKey];
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 512;
     const c = cv.getContext('2d');
@@ -127,16 +128,6 @@ const World = {
     c.globalCompositeOperation = 'lighter';
     c.fillStyle = rg; c.beginPath(); c.arc(sx, sy, 130, 0, TAU); c.fill();
     c.globalCompositeOperation = 'source-over';
-    // clouds (day/dusk: soft blobs; night: thin haze)
-    if (th.stars < 500) {
-      const cl = TEX.cloud().image;
-      c.globalAlpha = th.stars > 0 ? 0.25 : 0.55;
-      for (let i = 0; i < 14; i++) {
-        const cw = rnd(90, 260), chh = cw / 2;
-        c.drawImage(cl, rnd(-40, 1024), rnd(40, 210), cw, chh);
-      }
-      c.globalAlpha = 1;
-    }
     const tex = new THREE.CanvasTexture(cv);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.encoding = THREE.sRGBEncoding;
@@ -175,21 +166,19 @@ const World = {
     const grp = this.trackGroup;
 
     /* ground */
-    const grassTex = TEX.grass();
-    grassTex.repeat.set(220, 220);
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(1800, 48),
-      new THREE.MeshStandardMaterial({ color: th.ground, map: grassTex, roughness: 1, metalness: 0 })
+      new THREE.MeshStandardMaterial({ color: th.ground, roughness: 1, metalness: 0 })
     );
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.08;
     ground.receiveShadow = true;
+    ground.name = 'ground';
     grp.add(ground);
 
     /* road */
     const roadTex = this.makeRoadTexture(def, th);
     this.roadMat = new THREE.MeshStandardMaterial({
-      map: roadTex, bumpMap: TEX.asphaltBump(), bumpScale: 0.02,
-      roughness: th.roadRough, metalness: th.roadMetal,
+      map: roadTex, roughness: th.roadRough, metalness: th.roadMetal,
       envMapIntensity: th.reflStrength > 0.3 ? 1.4 : 0.7
     });
     this.injectReflection(this.roadMat);
@@ -214,10 +203,7 @@ const World = {
     /* barriers + curbs (instanced) */
     this.buildBarriers(grp, data, th, def);
     /* scenery by theme */
-    if (def.theme === 'day') this.buildDayScenery(grp, data);
-    else if (def.theme === 'night') this.buildNightScenery(grp, data);
-    else this.buildDuskScenery(grp, data);
-    /* start gate */
+    this.buildLandscape(grp, data, def, def.theme === 'night');
     this.buildGate(grp, data);
     return data;
   },
@@ -226,7 +212,7 @@ const World = {
     const pts = def.pts.map(p => new THREE.Vector3(p[0], 0, p[1]));
     const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
     const len = curve.getLength();
-    const N = clamp(Math.round(len / 2.2), 240, 900);
+    const N = clamp(Math.round(len / 2.2), 240, 2600);
     const P = [], T = [], S = [], K = [];
     for (let i = 0; i < N; i++) P.push(curve.getPointAt(i / N));
     // tangents via central difference (wrap)
@@ -294,8 +280,28 @@ const World = {
   },
 
   makeRoadTexture(def, th) {
-    // prozedurale Asphalt-Textur aus textures.js (Korn, Flicken, Risse, Reifenspuren, Linien)
-    return TEX.asphalt(th === THEMES.night);
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+    const c = cv.getContext('2d');
+    const night = th === THEMES.night;
+    c.fillStyle = night ? '#15151d' : '#26262b';
+    c.fillRect(0, 0, 256, 256);
+    // asphalt noise
+    for (let i = 0; i < 2600; i++) {
+      const v = Math.random();
+      c.fillStyle = 'rgba(' + (v * 40 + 20 | 0) + ',' + (v * 40 + 20 | 0) + ',' + (v * 46 + 24 | 0) + ',' + (0.25 + Math.random() * 0.3) + ')';
+      c.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    }
+    // edge lines
+    c.fillStyle = night ? 'rgba(0,224,255,0.75)' : 'rgba(240,240,240,0.85)';
+    c.fillRect(6, 0, 5, 256); c.fillRect(245, 0, 5, 256);
+    // center dashes
+    c.fillStyle = 'rgba(255,210,60,0.8)';
+    for (let y = 0; y < 256; y += 64) c.fillRect(125, y, 6, 34);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
   },
   makeCheckerTexture() {
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32;
@@ -350,7 +356,7 @@ const World = {
       shader.fragmentShader = 'uniform sampler2D tReflect;\nuniform float uReflectPass;\nuniform float uReflStrength;\nvarying vec4 vReflUv;\n' + shader.fragmentShader
         .replace('#include <output_fragment>', `
         {
-          vec3 baseCol = gl_FragColor.rgb;
+          vec3 baseCol = outgoingLight;
           if (uReflectPass < 0.5 && uReflStrength > 0.001) {
             vec4 pr = vReflUv;
             vec2 ruv = pr.xy / max(pr.w, 0.0001);
@@ -359,7 +365,7 @@ const World = {
               vec3 vDir = normalize( vViewPosition );
               float fres = pow( 1.0 - abs( dot( normalize( vNormal ), vDir ) ), 3.0 );
               float mixf = clamp( uReflStrength * ( 0.25 + 0.75 * fres ) * 1.2, 0.0, 0.8 );
-              gl_FragColor.rgb = mix( baseCol, refl * ( 0.7 + 0.6 * fres ), mixf );
+              outgoingLight = mix( baseCol, refl * ( 0.7 + 0.6 * fres ), mixf );
             }
           }
         }
@@ -387,7 +393,7 @@ const World = {
     this.reflMat4.copy(bias).multiply(rc.projectionMatrix).multiply(rc.matrixWorldInverse);
     // hand RT to shader
     const sh = this.roadMat.userData.shader;
-    if (sh) sh.uniforms.tReflect.value = this.reflRT;
+    if (sh) sh.uniforms.tReflect.value = this.reflRT.texture;
     return true;
   },
 
@@ -451,33 +457,6 @@ const World = {
     curbs.instanceMatrix.needsUpdate = true;
     if (curbs.instanceColor) curbs.instanceColor.needsUpdate = true;
     grp.add(curbs);
-
-    /* sponsor banners on the barriers (instanced) */
-    const bCount = Math.floor(N / 26) * 2;
-    const banGeo = new THREE.PlaneGeometry(7, 1.0);
-    const banMats = [0, 1, 2, 3].map(i => new THREE.MeshStandardMaterial({
-      map: TEX.banner(i), side: THREE.DoubleSide, roughness: 0.7,
-      emissive: 0xffffff, emissiveMap: TEX.banner(i), emissiveIntensity: th.barrierEmissive === '#000000' ? 0.12 : 0.8
-    }));
-    const bans = [0, 1, 2, 3].map(mi => {
-      const im = new THREE.InstancedMesh(banGeo, banMats[mi], Math.ceil(bCount / 4) + 1);
-      im.count = 0; grp.add(im); return im;
-    });
-    let bn = 0;
-    for (let i = 0; i < N; i += 26) {
-      const p = P[i], t = T[i];
-      const ang = Math.atan2(t.x, t.z);
-      const nx = -t.z, nz = t.x;
-      const side = (bn % 2) ? 1 : -1;
-      ps.set(p.x + nx * (hw + 3.4) * side, 1.35, p.z + nz * (hw + 3.4) * side);
-      qt.setFromAxisAngle(up, Math.atan2(nx, nz));
-      m.compose(ps, qt, sc);
-      const im = bans[bn % 4];
-      im.setMatrixAt(im.count, m);
-      im.count++;
-      bn++;
-    }
-    bans.forEach(im => { im.instanceMatrix.needsUpdate = true; });
   },
 
   scatterPoints(data, count, minD, maxD, seedFn) {
@@ -496,23 +475,7 @@ const World = {
     const q = G.settings.quality;
     const nTrees = q === 'niedrig' ? 120 : q === 'mittel' ? 260 : 420;
     const pts = this.scatterPoints(data, nTrees, data.halfW + 10, 320);
-    const trunkGeo = new THREE.CylinderGeometry(0.28, 0.42, 3, 6);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2f, map: TEX.bark(), roughness: 1 });
-    const leafGeo = new THREE.ConeGeometry(2.4, 6, 7);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b30, map: TEX.leaf(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.95 });
-    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, pts.length);
-    const leaves = new THREE.InstancedMesh(leafGeo, leafMat, pts.length);
-    const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3();
-    pts.forEach((p, i) => {
-      const s = 0.7 + p.r * 1.1;
-      ps.set(p.x, 1.5 * s, p.z); sc.set(s, s, s); qt.setFromAxisAngle(up, p.r * TAU);
-      m.compose(ps, qt, sc); trunks.setMatrixAt(i, m);
-      ps.set(p.x, (3 + 3) * s, p.z); m.compose(ps, qt, sc); leaves.setMatrixAt(i, m);
-      leaves.setColorAt(i, new THREE.Color().setHSL(0.3 + p.r * 0.06, 0.5, 0.28 + p.r * 0.12));
-    });
-    trunks.instanceMatrix.needsUpdate = true; leaves.instanceMatrix.needsUpdate = true;
-    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
-    grp.add(trunks); grp.add(leaves);
+    this.addTrees(grp, pts, false);
     // grandstands with crowd dots on two straights
     this.buildGrandstands(grp, data);
   },
@@ -544,18 +507,8 @@ const World = {
         // stand box
         const stand = new THREE.Mesh(new THREE.BoxGeometry(26, 1.2 + row * 1.1, 3), standMat);
         stand.position.set(p.x + nx * off, (1.2 + row * 1.1) / 2, p.z + nz * off);
-        stand.rotation.y = Math.atan2(-t.z, t.x);
+        stand.rotation.y = ang;
         grp.add(stand);
-        if (row === 0) {
-          // sponsor banner strip facing the track
-          const strip = new THREE.Mesh(new THREE.PlaneGeometry(26, 0.9), new THREE.MeshStandardMaterial({
-            map: TEX.banner(si % 4), side: THREE.DoubleSide, roughness: 0.7,
-            emissive: 0xffffff, emissiveMap: TEX.banner(si % 4), emissiveIntensity: 0.15
-          }));
-          strip.position.set(p.x + nx * (off - 1.52), 0.62, p.z + nz * (off - 1.52));
-          strip.rotation.y = Math.atan2(-t.z, t.x);
-          grp.add(strip);
-        }
         for (let k = 0; k < 40 && ci < crowdCount; k++) {
           const along = (k - 20) * 0.62;
           ps.set(p.x + nx * off + t.x * along, 1.2 + row * 1.1 + 0.75, p.z + nz * off + t.z * along);
@@ -588,7 +541,7 @@ const World = {
     const winTex = new THREE.CanvasTexture(cv);
     winTex.encoding = THREE.sRGBEncoding;
     const bGeo = new THREE.BoxGeometry(1, 1, 1);
-    const bMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.facade(), roughness: 0.85, metalness: 0.2, emissive: 0xffffff, emissiveMap: TEX.facadeWin(), emissiveIntensity: 1.15 });
+    const bMat = new THREE.MeshStandardMaterial({ color: 0x11111c, roughness: 0.85, metalness: 0.2, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 1.15 });
     const bld = new THREE.InstancedMesh(bGeo, bMat, pts.length);
     const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3();
     pts.forEach((p, i) => {
@@ -672,7 +625,7 @@ const World = {
     // far mountains
     const nM = q === 'niedrig' ? 14 : 30;
     const mGeo = new THREE.ConeGeometry(1, 1, 5);
-    const mMat = new THREE.MeshStandardMaterial({ color: 0x3d4a5c, map: TEX.rock(), roughness: 1, flatShading: true });
+    const mMat = new THREE.MeshStandardMaterial({ color: 0x3d4a5c, roughness: 1, flatShading: true });
     const mountains = new THREE.InstancedMesh(mGeo, mMat, nM);
     const snowGeo = new THREE.ConeGeometry(1, 1, 5);
     const snowMat = new THREE.MeshStandardMaterial({ color: 0xdfe8f0, roughness: 0.8, flatShading: true });
@@ -680,8 +633,8 @@ const World = {
     const m = new THREE.Matrix4(), qt = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), ps = new THREE.Vector3(), sc = new THREE.Vector3();
     for (let k = 0; k < nM; k++) {
       const ang = (k / nM) * TAU + rand(-0.1, 0.1);
-      const rad = rand(680, 1100);
-      const h = rand(80, 260), w = h * rand(0.9, 1.7);
+      const rad = rand(520, 950);
+      const h = rand(90, 320), w = h * rand(0.9, 1.7);
       ps.set(Math.cos(ang) * rad, h / 2 - 12, Math.sin(ang) * rad);
       sc.set(w, h, w); qt.setFromAxisAngle(up, rand(0, TAU));
       m.compose(ps, qt, sc); mountains.setMatrixAt(k, m);
@@ -695,27 +648,12 @@ const World = {
     // trees near track
     const nT = q === 'niedrig' ? 90 : 220;
     const pts = this.scatterPoints(data, nT, data.halfW + 8, 260);
-    const trunkGeo = new THREE.CylinderGeometry(0.25, 0.4, 2.6, 5);
-    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x4a3524, map: TEX.bark(), roughness: 1 });
-    const leafGeo = new THREE.ConeGeometry(1.9, 5.4, 6);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x24422a, map: TEX.leaf(), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 1, flatShading: true });
-    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, pts.length);
-    const leaves = new THREE.InstancedMesh(leafGeo, leafMat, pts.length);
-    pts.forEach((p, i) => {
-      const s = 0.7 + p.r * 1.2;
-      ps.set(p.x, 1.3 * s, p.z); sc.set(s, s, s); qt.setFromAxisAngle(up, p.r * TAU);
-      m.compose(ps, qt, sc); trunks.setMatrixAt(i, m);
-      ps.set(p.x, (2.6 + 2.7) * s * 0.82, p.z); m.compose(ps, qt, sc); leaves.setMatrixAt(i, m);
-      leaves.setColorAt(i, new THREE.Color().setHSL(0.33, 0.35, 0.16 + p.r * 0.1));
-    });
-    trunks.instanceMatrix.needsUpdate = true; leaves.instanceMatrix.needsUpdate = true;
-    if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
-    grp.add(trunks); grp.add(leaves);
+    this.addTrees(grp, pts, true);
     // rocks
     const nR = q === 'niedrig' ? 30 : 80;
     const rPts = this.scatterPoints(data, nR, data.halfW + 6, 300);
     const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x555a60, map: TEX.rock(), roughness: 1, flatShading: true });
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x555a60, roughness: 1, flatShading: true });
     const rocks = new THREE.InstancedMesh(rockGeo, rockMat, rPts.length);
     rPts.forEach((p, i) => {
       const s = 0.6 + p.r * 2.2;
@@ -740,7 +678,7 @@ const World = {
     }
     const banner = new THREE.Mesh(
       new THREE.BoxGeometry(hw * 2 + 1, 1.6, 0.4),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, map: TEX.banner(0), roughness: 0.6, emissive: 0xffffff, emissiveMap: TEX.banner(0), emissiveIntensity: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x0a0b12, emissive: 0x00e0ff, emissiveIntensity: 0.55 })
     );
     banner.position.set(s0.x, 8.6, s0.z);
     banner.rotation.y = ang;
@@ -769,10 +707,13 @@ const World = {
       this.reflFlag.value = 1;
       this.renderer.setRenderTarget(this.reflRT);
       this.renderer.clear();
+      const flat = ['road', 'ground'].map(n => this.trackGroup.getObjectByName(n));
+      flat.forEach(o => { o.visible = false; });
       this.renderer.render(this.scene, this.reflCam);
+      flat.forEach(o => { o.visible = true; });
       this.reflFlag.value = 0;
       const sh = this.roadMat.userData.shader;
-      if (sh) sh.uniforms.tReflect.value = this.reflRT;
+      if (sh) sh.uniforms.tReflect.value = this.reflRT.texture;
     }
     this.post.render(dt, this.camSpeed);
   }
@@ -794,12 +735,14 @@ const PostFX = {
       fragmentShader: frag, depthTest: false, depthWrite: false
     });
     this.matMotion = mk(`
-      uniform sampler2D tCurr; uniform sampler2D tPrev; uniform float uAmount; varying vec2 vUv;
+      uniform sampler2D tCurr; uniform float uAmount; varying vec2 vUv;
       void main(){
-        vec4 c = texture2D(tCurr, vUv);
-        vec4 p = texture2D(tPrev, vUv);
-        gl_FragColor = mix(c, p, uAmount);
-      }`, { tCurr: { value: null }, tPrev: { value: null }, uAmount: { value: 0 } });
+        vec2 d = vUv - vec2(0.5, 0.45);
+        vec2 st = d * uAmount * smoothstep(0.12, 0.6, length(d)) * 0.012;
+        vec4 c = vec4(0.0);
+        for (int i = 0; i < 10; i++) c += texture2D(tCurr, vUv - st * float(i));
+        gl_FragColor = c / 10.0;
+      }`, { tCurr: { value: null }, uAmount: { value: 0 } });
     this.matBright = mk(`
       uniform sampler2D tDiff; uniform float uThresh; varying vec2 vUv;
       void main(){
@@ -895,23 +838,11 @@ const PostFX = {
     r.setRenderTarget(this.rtScene);
     r.clear();
     r.render(W.scene, W.camera);
-    // 2) motion blur accumulation (ping-pong)
-    const blurAmt = clamp(G.settings.blur / 100 * clamp(camSpeed / 55, 0, 1) * 0.88, 0, 0.9);
-    if (blurAmt > 0.01) {
-      const cur = this.rtMB[this.mbIdx], prev = this.rtMB[1 - this.mbIdx];
-      this.matMotion.uniforms.tCurr.value = this.rtScene.texture;
-      this.matMotion.uniforms.tPrev.value = prev.texture;
-      this.matMotion.uniforms.uAmount.value = blurAmt;
-      this.blit(this.matMotion, cur);
-      this.mbIdx = 1 - this.mbIdx;
-    } else {
-      // copy scene into current MB buffer
-      this.matMotion.uniforms.tCurr.value = this.rtScene.texture;
-      this.matMotion.uniforms.tPrev.value = this.rtScene.texture;
-      this.matMotion.uniforms.uAmount.value = 0;
-      this.blit(this.matMotion, this.rtMB[this.mbIdx]);
-    }
-    const mbTex = this.rtMB[this.mbIdx].texture;
+    // 2) motion blur
+    this.matMotion.uniforms.tCurr.value = this.rtScene.texture;
+    this.matMotion.uniforms.uAmount.value = G.settings.blur / 100 * clamp(camSpeed / 55, 0, 1);
+    this.blit(this.matMotion, this.rtMB[0]);
+    const mbTex = this.rtMB[0].texture;
     // 3) bloom
     if (bloomOn) {
       this.matBright.uniforms.tDiff.value = mbTex;
