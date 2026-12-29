@@ -131,6 +131,38 @@
         grp.add(c);
       }
     }
+    if (def.id === 'bergpass') {
+      // Die Berge bilden die Strecke: Grat-Wände entlang der erhöhten Passagen + Tunnelbohrung im Tal
+      const rock = new THREE.MeshStandardMaterial({ color: 0x9fb2c8, roughness: 0.95 });
+      if (P.mountain) {
+        for (let s = 0; s < data.total; s += 70) {
+          const q = data.at(s);
+          if ((q.y || 0) < 14) continue;
+          for (const side of [1, -1]) {
+            const c = P.mountain.clone(true);
+            c.position.set(q.x - q.tz * (data.halfW + 26) * side, (q.y || 0) - 16, q.z + q.tx * (data.halfW + 26) * side);
+            c.rotation.y = Math.atan2(q.tx, q.tz) + side * 0.5;
+            c.scale.setScalar(rand(0.55, 0.95));
+            grp.add(c);
+          }
+        }
+      }
+      const t0 = data.total * 0.72, t1 = data.total * 0.84;
+      for (let s = t0; s < t1; s += 16) {
+        const q = data.at(s);
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(data.halfW + 5, 4.5, 10, 28, Math.PI), rock);
+        arch.position.set(q.x, (q.y || 0) - 1, q.z);
+        arch.rotation.y = Math.atan2(q.tx, q.tz);
+        grp.add(arch);
+        if (P.mountain) for (const side of [1, -1]) {
+          const c = P.mountain.clone(true);
+          c.position.set(q.x - q.tz * (data.halfW + 20) * side, (q.y || 0) - 10, q.z + q.tx * (data.halfW + 20) * side);
+          c.rotation.y = Math.atan2(q.tx, q.tz);
+          c.scale.setScalar(0.8);
+          grp.add(c);
+        }
+      }
+    }
     if (P.lighthouse && (map === 'kueste' || map === 'canyon')) {
       const m = new THREE.Mesh(P.lighthouse, new THREE.MeshStandardMaterial({ color: 0xd8d3c8, roughness: 0.8 }));
       const box = P.lighthouse.boundingBox; const size = new THREE.Vector3(); box.getSize(size);

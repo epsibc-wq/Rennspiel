@@ -195,9 +195,10 @@ const World = {
     );
     startLine.rotation.x = -Math.PI / 2;
     const s0 = data.at(0);
-    startLine.position.set(s0.x, 0.02, s0.z);
+    startLine.position.set(s0.x, (s0.y || 0) + 0.02, s0.z);
     startLine.rotation.order = 'YXZ';
     startLine.rotation.y = Math.atan2(s0.tx, s0.tz);
+    startLine.rotation.x = -Math.atan(s0.pitch || 0);
     grp.add(startLine);
 
     /* barriers + curbs (instanced) */
@@ -209,7 +210,7 @@ const World = {
   },
 
   buildTrackData(def) {
-    const pts = def.pts.map(p => new THREE.Vector3(p[0], 0, p[1]));
+    const pts = def.pts.map(p => new THREE.Vector3(p[0], p[2] || 0, p[1]));
     const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.5);
     const len = curve.getLength();
     const N = clamp(Math.round(len / 2.2), 240, 2600);
@@ -257,8 +258,11 @@ const World = {
       const s0 = S[i], s1 = i + 1 < N ? S[i + 1] : total;
       const f = s1 > s0 ? (s - s0) / (s1 - s0) : 0;
       const x = lerp(P[i].x, P[j].x, f), z = lerp(P[i].z, P[j].z, f);
+      const y = lerp(P[i].y, P[j].y, f);
+      const d2 = Math.max(0.5, Math.hypot(P[j].x - P[i].x, P[j].z - P[i].z));
+      const pitch = (P[j].y - P[i].y) / d2;
       const t = new THREE.Vector3(lerp(T[i].x, T[j].x, f), 0, lerp(T[i].z, T[j].z, f)).normalize();
-      return { x, z, tx: t.x, tz: t.z, i, idx: i, s };
+      return { x, z, y, pitch, tx: t.x, tz: t.z, i, idx: i, s };
     };
     const distToTrack = (x, z) => {
       const gx = Math.floor(x / cell), gz = Math.floor(z / cell);
@@ -327,8 +331,8 @@ const World = {
       const nx = -t.z, nz = t.x; // right normal (t rotated -90°: (tz? ) ) — perp of (tx,tz) is (-tz,tx) or (tz,-tx); pick consistent
       const lx = p.x + nx * hw, lz = p.z + nz * hw;
       const rx = p.x - nx * hw, rz = p.z - nz * hw;
-      pos[i * 6 + 0] = lx; pos[i * 6 + 1] = 0; pos[i * 6 + 2] = lz;
-      pos[i * 6 + 3] = rx; pos[i * 6 + 4] = 0; pos[i * 6 + 5] = rz;
+      pos[i * 6 + 0] = lx; pos[i * 6 + 1] = p.y; pos[i * 6 + 2] = lz;
+      pos[i * 6 + 3] = rx; pos[i * 6 + 4] = p.y; pos[i * 6 + 5] = rz;
       const v = data.S[i] / 16;
       uv[i * 4 + 0] = 0; uv[i * 4 + 1] = v;
       uv[i * 4 + 2] = 1; uv[i * 4 + 3] = v;
@@ -420,7 +424,7 @@ const World = {
       qt.setFromAxisAngle(up, ang);
       const nx = -t.z, nz = t.x;
       for (const side of [1, -1]) {
-        ps.set(p.x + nx * (hw + 2.7) * side, 0.5, p.z + nz * (hw + 2.7) * side);
+        ps.set(p.x + nx * (hw + 2.7) * side, 0.5 + p.y, p.z + nz * (hw + 2.7) * side);
         m.compose(ps, qt, sc);
         inst.setMatrixAt(n, m);
         // alternating curb color on inner edge
@@ -446,7 +450,7 @@ const World = {
       const nx = -t.z, nz = t.x;
       for (const side of [1, -1]) {
         if (cn >= 400) break;
-        ps.set(p.x + nx * (hw + 0.55) * side, 0.07, p.z + nz * (hw + 0.55) * side);
+        ps.set(p.x + nx * (hw + 0.55) * side, 0.07 + p.y, p.z + nz * (hw + 0.55) * side);
         m.compose(ps, qt, sc);
         curbs.setMatrixAt(cn, m);
         curbs.setColorAt(cn, new THREE.Color((Math.floor(i / 2) % 2) ? 0xdd3344 : 0xf5f5f5));

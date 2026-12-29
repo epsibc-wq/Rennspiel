@@ -243,6 +243,8 @@ const Race = {
     }
     // drag + rolling: so abgestimmt, dass das Auto die stats.top tatsächlich erreicht
     acc -= vLong * Math.abs(vLong) * 0.00012 + vLong * 0.004;
+    // Steigungs-Gravitation: bergab zieht es, bergauf bremst es
+    acc += -9.81 * (this.track.at(car.prog * this.track.total).pitch || 0) * 0.9;
     // offroad
     const td = this.track;
     const near = td.nearest ? td.nearest(car.x, car.z) : null;
@@ -280,8 +282,12 @@ const Race = {
     if (!isFinite(car.x) || !isFinite(car.z) || !isFinite(car.heading)) { car.x = td.at(0).x; car.z = td.at(0).z; car.vx = car.vz = 0; car.heading = 0; }
     // mesh sync
     const mg = car.mesh.group;
-    mg.position.set(car.x, 0, car.z);
+    const tq = td.at(car.prog * td.total);
+    car.y = tq.y || 0; car.pitch = tq.pitch || 0;
+    mg.position.set(car.x, car.y, car.z);
+    mg.rotation.order = 'YXZ';
     mg.rotation.y = car.heading;
+    mg.rotation.x = -Math.atan(car.pitch || 0) * 0.9;
     // wheel spin + steer visual
     const spin = vLong * dt / Math.max(0.15, car.mesh.wheelR);
     for (const w of car.mesh.wheels) { w.rotation.x += spin; }
@@ -494,7 +500,11 @@ const Race = {
     car.x += (car.snap.x - car.x) * k;
     car.z += (car.snap.z - car.z) * k;
     car.heading += normAng(car.snap.h - car.heading) * k;
-    car.mesh.group.position.set(car.x, 0, car.z);
+    const gq = this.track.at(car.prog * this.track.total);
+    car.y = gq.y || 0; car.pitch = gq.pitch || 0;
+    car.mesh.group.position.set(car.x, car.y, car.z);
+    car.mesh.group.rotation.order = 'YXZ';
+    car.mesh.group.rotation.x = -Math.atan(car.pitch || 0) * 0.9;
     car.mesh.group.rotation.y = car.heading;
   },
 
@@ -505,7 +515,7 @@ const Race = {
     const fx = Math.sin(p.heading), fz = Math.cos(p.heading);
     const back = 7.2 + spd * 0.075;
     const height = 3.1 + spd * 0.028;
-    const desired = new THREE.Vector3(p.x - fx * back, height, p.z - fz * back);
+    const desired = new THREE.Vector3(p.x - fx * back, (p.y || 0) + height, p.z - fz * back);
     const k = 1 - Math.exp(-6.5 * dt);
     cam.position.lerp(desired, k);
     // shake
@@ -515,7 +525,7 @@ const Race = {
       cam.position.y += (Math.random() - 0.5) * this.shake * 0.5;
       cam.position.z += (Math.random() - 0.5) * this.shake * 0.7;
     }
-    const look = new THREE.Vector3(p.x + fx * 9, 1.3, p.z + fz * 9);
+    const look = new THREE.Vector3(p.x + fx * 9, (p.y || 0) + 1.3, p.z + fz * 9);
     this.lookTarget.lerp(look, 1 - Math.exp(-8 * dt));
     cam.lookAt(this.lookTarget);
     // speed FOV
