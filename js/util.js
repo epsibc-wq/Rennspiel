@@ -39,6 +39,11 @@ function loadSave() {
     if (d.profile) {
       Object.assign(G.profile, d.profile);
       G.profile.owned = Array.isArray(d.profile.owned) && d.profile.owned.length ? d.profile.owned : ['start'];
+      if (typeof G.CAR_TYPES !== 'undefined' && G.CAR_TYPES.length) {
+        G.profile.owned = G.profile.owned.filter(id => G.CAR_TYPES.some(t => t.id === id));
+        if (!G.profile.owned.length) G.profile.owned = [G.CAR_TYPES[0].id];
+        if (!G.CAR_TYPES.some(t => t.id === G.profile.car)) G.profile.car = G.profile.owned[0];
+      }
       G.profile.best = d.profile.best || {};
       G.profile.cfg = d.profile.cfg || {};
     }

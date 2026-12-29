@@ -95,7 +95,7 @@ const Net = {
     switch (d.t) {
       case 'join': // HOST received guest hello
         this.guestName = String(d.name || 'Gast').replace(/[<>&]/g, '').slice(0, 18);
-        this.guestTypeId = G.CAR_TYPES.find(t => t.id === d.typeId) ? d.typeId : 'start';
+        this.guestTypeId = G.CAR_TYPES.find(t => t.id === d.typeId) ? d.typeId : G.CAR_TYPES[0].id;
         this.guestCfg = d.cfg && typeof d.cfg === 'object' ? d.cfg : defaultCarCfg();
         Main.onGuestJoined(this.guestName);
         break;

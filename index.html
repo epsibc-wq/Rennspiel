@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="author" content="epsimc">
 <title>RENNSPIEL — made by epsimc</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=74">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -175,6 +175,8 @@
         <option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch" selected>Hoch</option>
       </select></div></div>
       <div class="row"><label>Planare Spiegelungen</label><div class="ctl"><label class="switch"><input id="set-reflect" type="checkbox"><span class="slider-t"></span></label></div></div>
+      <div class="row"><label>Neigungs-Lenkung am Handy</label><div class="ctl"><label class="switch"><input id="set-tilt" type="checkbox"><span class="slider-t"></span></label></div></div>
+      <div class="row"><label>Geheimcode</label><div class="ctl"><input id="set-code" type="text" placeholder="Code…" autocomplete="off" spellcheck="false"><button id="btn-code" class="btn small">LÖSEN</button></div></div>
       <div class="row"><label>Volumetric Fog</label><div class="ctl"><label class="switch"><input id="set-fog" type="checkbox"><span class="slider-t"></span></label><input id="set-fog-density" type="range" min="20" max="200" step="1"><span id="set-fog-val" class="val"></span></div></div>
       <div class="row"><label>Bloom (Emissive Glow)</label><div class="ctl"><label class="switch"><input id="set-bloom" type="checkbox"><span class="slider-t"></span></label></div></div>
       <div class="row"><label>Motion Blur</label><div class="ctl"><input id="set-blur" type="range" min="0" max="100" step="1"><span id="set-blur-val" class="val"></span></div></div>
@@ -241,20 +243,24 @@
 <div id="toast" hidden></div>
 <footer id="credit-foot">made by epsimc</footer>
 
-<script src="js/vendor/three.min.js"></script>
-<script src="js/vendor/peerjs.min.js"></script>
-<script src="js/util.js"></script>
-<script src="js/textures.js"></script>
-<script src="js/world.js"></script>
-<script src="js/gfx.js"></script>
-<script src="js/cars.js"></script>
-<script src="js/race.js"></script>
-<script src="js/net.js"></script>
-<script src="js/extra.js"></script>
-<script src="js/feel.js"></script>
-<script src="js/tracks.js"></script>
-<script src="js/fx.js"></script>
-<script src="js/cockpit.js"></script>
-<script src="js/main.js"></script>
+<script src="js/vendor/three.min.js?v=74"></script>
+<script src="js/vendor/BGU.global.js?v=2&v=74"></script>
+<script src="js/vendor/DRACOLoader.global.js?v=2&v=74"></script>
+<script src="js/vendor/GLTFLoader.global.js?v=2&v=74"></script>
+<script src="js/vendor/peerjs.min.js?v=74"></script>
+<script src="js/util.js?v=74"></script>
+<script src="js/textures.js?v=74"></script>
+<script src="js/world.js?v=74"></script>
+<script src="js/gfx.js?v=74"></script>
+<script src="js/cars.js?v=74"></script>
+<script src="js/race.js?v=74"></script>
+<script src="js/models.js?v=74"></script>
+<script src="js/net.js?v=74"></script>
+<script src="js/extra.js?v=74"></script>
+<script src="js/feel.js?v=74"></script>
+<script src="js/tracks.js?v=74"></script>
+<script src="js/fx.js?v=74"></script>
+<script src="js/cockpit.js?v=74"></script>
+<script src="js/main.js?v=74"></script>
 </body>
 </html>
