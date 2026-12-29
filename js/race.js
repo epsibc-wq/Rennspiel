@@ -71,6 +71,8 @@ const Race = {
       const nx = -s.tz, nz = s.tx;
       const lat = (col ? 1 : -1) * 4.2;
       const car = this.makeCar(e, s.x + nx * lat, s.z + nz * lat);
+      car.y = s.y || 0;
+      car.mesh.group.position.y = s.y || 0; // Startauf der Höhe: kein 87-m-Sprung beim GO
       this.cars.push(car);
       if (e.isPlayer) this.player = car;
     });
