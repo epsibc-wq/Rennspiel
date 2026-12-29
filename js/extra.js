@@ -152,6 +152,7 @@
     if (view) cam.lookAt(p.x, 0.8, p.z);
   };
   const camera = () => { view = (view + 1) % VIEWS.length; };
+  window.cycleView = camera;
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (e.repeat) return;

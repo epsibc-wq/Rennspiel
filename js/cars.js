@@ -34,10 +34,11 @@ G.buildCarMesh = function (typeId, cfg) {
   const group = new THREE.Group();
   const bodyGroup = new THREE.Group();
   group.add(bodyGroup);
-  const paint = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.08, color: cfg.custom || !t.paint ? hslColor(cfg.hue, 0.8, 0.48) : new THREE.Color(t.paint).convertSRGBToLinear(), metalness: 0.78, roughness: 0.28, envMapIntensity: 1.3 });
+  const paint = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.04, color: cfg.custom || !t.paint ? hslColor(cfg.hue, 0.8, 0.48) : new THREE.Color(t.paint).convertSRGBToLinear(), metalness: 0.85, roughness: 0.22, roughnessMap: TEX.flake(), envMapIntensity: 1.6 });
   const accentMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.accent || '#00e0ff'), metalness: 0.6, roughness: 0.35, emissive: new THREE.Color(cfg.accent || '#00e0ff'), emissiveIntensity: 0.25 });
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x0a0f18, metalness: 0.9, roughness: 0.12, transparent: true, opacity: 0.55 + (cfg.glass ?? 55) / 100 * 0.4, envMapIntensity: 1.6 });
-  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.95, side: THREE.DoubleSide });
+  const treadTex = TEX.tread(); treadTex.repeat.set(1, 4);
+  const tireMat = new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.95, side: THREE.DoubleSide, map: treadTex, bumpMap: treadTex, bumpScale: 0.02 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff6e0, emissiveIntensity: 2.6 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x110000, emissive: 0xff2233, emissiveIntensity: 1.8 });
 
@@ -54,7 +55,7 @@ G.buildCarMesh = function (typeId, cfg) {
   const trim = new THREE.MeshStandardMaterial({ color: 0x101014, roughness: 0.55, metalness: 0.3 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd8dde4, roughness: 0.18, metalness: 1 });
   const putWheels = (wx, zf, zr, r, w) => [[wx, zf], [-wx, zf], [wx, zr], [-wx, zr]].forEach(([x, z]) => {
-    const wh = makeWheel(r, w, Math.sign(x), tireMat, new THREE.MeshStandardMaterial({ color: 0x2a2c31, metalness: 1, roughness: 0.25 }), new THREE.MeshStandardMaterial({ color: 0xc4101c, roughness: 0.35 }));
+    const wh = makeWheel(r, w, Math.sign(x), tireMat, new THREE.MeshStandardMaterial({ color: 0x14151a, metalness: 1, roughness: 0.22 }), new THREE.MeshStandardMaterial({ color: 0xc4101c, roughness: 0.35 }));
     wh.position.set(x, r, z); group.add(wh); wheels.push(wh);
   });
 

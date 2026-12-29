@@ -127,6 +127,8 @@ const Race = {
     };
     bindTouch('#tc-gas', 'gas'); bindTouch('#tc-brake', 'brake');
     bindTouch('#tc-left', 'left'); bindTouch('#tc-right', 'right');
+    const tcCam = document.getElementById('tc-cam');
+    if (tcCam) tcCam.addEventListener('pointerdown', e => { e.preventDefault(); if (window.cycleView) window.cycleView(); });
     if ('ontouchstart' in window) document.body.classList.add('touch');
   },
   isActive() { return this.state === 'countdown' || this.state === 'running'; },

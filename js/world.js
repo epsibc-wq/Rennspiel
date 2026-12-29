@@ -36,7 +36,7 @@ const THEMES = {
   dusk: {
     skyTop: '#2b1a4d', skyHor: '#ff8a45', skyLow: '#3a2440', fog: '#54304a', fogMul: 1.7,
     ground: '#46583a', sunColor: '#ffb070', sunIntensity: 0.95, hemiSky: '#7a5aa0', hemiGround: '#2e3a26', hemiIntensity: 0.5,
-    sunPos: [-260, 90, -60], roadRough: 0.6, roadMetal: 0.15, reflStrength: 0.14, stars: 220,
+    sunPos: [-260, 90, -60], roadRough: 0.6, roadMetal: 0.15, reflStrength: 0.28, stars: 220,
     barrier: '#e8e0d0', barrierEmissive: '#000000', grade: { sh: [0.95, 0.96, 1.1], hi: [1.12, 1.0, 0.9], sat: 1.1, vig: 0.26 }
   }
 };
