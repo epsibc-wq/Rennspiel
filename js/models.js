@@ -6,7 +6,7 @@
     rrsport: { file: 'models/rrsport.glb', rotY: Math.PI, len: 4.8 },
     r8lms:   { file: 'models/r8lms.glb',   rotY: 0,   len: 4.5 },
     c44:     { file: 'models/c44.glb',     rotY: 0,   len: 4.4 },
-    gtr:     { file: 'models/gtr.glb',     rotY: 0,   len: 4.7 }
+    gtr:     { file: 'models/gtr.glb',     rotY: 0,   len: 4.7, fix: 'gtr' }
   };
   G.MODELS = MODELS;
   G.carModels = {};
@@ -34,6 +34,15 @@
       return r.arrayBuffer();
     }).then(buf => new Promise((res, rej) => getLoader().parse(buf, '', res, rej))).then(gltf => {
       const root = gltf.scene;
+      // "Platte"-Meshes entfernen: einige Modelle (z.B. GT-R) enthalten eine riesige flache
+      // Grundplatte, die im Spiel als Weisser-Taler sichtbar ist und die Scale-Normalisierung ruiniert
+      const kill = [];
+      root.traverse(o => {
+        if (!o.isMesh || !o.geometry) return;
+        const b = new THREE.Box3().setFromObject(o); const s = new THREE.Vector3(); b.getSize(s);
+        if (s.y < 0.25 && s.x * s.z > 4) kill.push(o);
+      });
+      kill.forEach(o => { if (o.parent) o.parent.remove(o); if (o.geometry) o.geometry.dispose(); });
       // Normalisieren: Länge = m.len, Fahrzeugforward +Z, Boden y=0, mittig
       let box = new THREE.Box3().setFromObject(root);
       let size = new THREE.Vector3(); box.getSize(size);
@@ -49,6 +58,39 @@
       root.position.set(-c.x, -box.min.y, -c.z);
       const holder = new THREE.Group();
       holder.add(root);
+      if (m.fix === 'gtr') {
+        // GT-R-Modell reparieren: 'plate'-Material unsichtbar, kaputte Wheel/Disc-Objekte ausblenden,
+        // Platten-Flächen aus body_4 herausschneiden (Index-Surgery), saubere prozedurale Räder ansetzen
+        root.traverse(o => {
+          if (!o.isMesh) return;
+          const nm = (o.name || '').toLowerCase();
+          if (/wheel|brake|nismo|disc/.test(nm)) { o.visible = false; return; }
+          const ms = Array.isArray(o.material) ? o.material : [o.material];
+          ms.forEach(mm => { if (mm && /plate|grid/i.test(mm.name || '')) mm.visible = false; });
+          if (nm === 'body_4' && o.geometry.index) {
+            const g = o.geometry, pos = g.attributes.position, idx = g.index.array;
+            const b = new THREE.Box3().setFromBufferAttribute(pos); const s = new THREE.Vector3(); b.getSize(s);
+            const tx = 0.26 * s.x, tz = 0.53 * s.z;
+            const keep = [];
+            for (let i = 0; i < idx.length; i += 3) {
+              const a = idx[i], b2 = idx[i + 1], c = idx[i + 2];
+              const ax = pos.getX(a), az = pos.getZ(a), bx = pos.getX(b2), bz = pos.getZ(b2), cx = pos.getX(c), cz = pos.getZ(c);
+              if (Math.abs(ax) > tx || Math.abs(bx) > tx || Math.abs(cx) > tx ||
+                  Math.abs(az) > tz || Math.abs(bz) > tz || Math.abs(cz) > tz) continue;
+              keep.push(a, b2, c);
+            }
+            g.setIndex(keep);
+            g.attributes.position.needsUpdate = true;
+          }
+        });
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.9 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 1, roughness: 0.3 });
+        for (const sx of [1, -1]) for (const sz of [1, -1]) {
+          const wg = new THREE.Group(); wg.position.set(sx * 0.8, 0.34, sz * 1.42); holder.add(wg);
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 28), tireMat); t.rotation.z = Math.PI / 2; wg.add(t);
+          const r = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.26, 20), rimMat); r.rotation.z = Math.PI / 2; wg.add(r);
+        }
+      }
       const wheels = [];
       holder.traverse(o => {
         if (o.isMesh) {

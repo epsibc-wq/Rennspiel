@@ -21,23 +21,36 @@
     const st = styleOf(car.typeId);
     const g = new THREE.Group();
     const leather = std(st.leather, { roughness: 0.75 }), trim = std(st.trim, { roughness: 0.4 }), alu = std(0xc8ced6, { metalness: 1, roughness: 0.28 }),
-      red = std(st.accent, { emissive: new THREE.Color(st.accent).multiplyScalar(0.3) }), glove = std(0x26272e), paint = car.mesh.paint;
-    const suede = std(st.leather, { roughness: 1.0 }),
+      red = std(st.accent, { emissive: new THREE.Color(st.accent).multiplyScalar(0.3) }), glove = std(0x26272e), paint = car.mesh.paint,
+      suede = std(st.leather, { roughness: 1.0 }),
       wood = std(0x6a4a2e, { roughness: 0.35, metalness: 0.1 }),
-      carbon = std(0x14141a, { roughness: 0.45, metalness: 0.6 });
-    add(g, roundBox(1.84, 0.22, 0.42), leather, 0, 0.78, 0.5);                       // Armaturenbrett
-    add(g, roundBox(1.8, 0.012, 0.02), red, 0, 0.87, 0.3);                           // Ziernaht
-    add(g, new THREE.SphereGeometry(1, 48, 24), paint, 0, 0.52, 1.5).scale.set(0.9, 0.24, 1.0); // Motorhaube
-    add(g, roundBox(1.84, 0.1, 1.9), trim, 0, 0.3, -0.2);                            // Boden
+      carbon = std(0x14141a, { roughness: 0.45, metalness: 0.6 }),
+      headliner = std(st.head || 0x101014, { roughness: 0.95 }), carpet = std(0x0b0c0f, { roughness: 1.0 });
+    /* Cabin-Hülle: Dachhimmel + Fußraum + Tunnel — kein "auf einer Platte"-Look */
+    add(g, roundBox(1.86, 0.05, 2.6), headliner, 0, 1.56, 0.15);                   // Dachhimmel
+    add(g, roundBox(1.72, 0.05, 1.2), carpet, 0, 0.14, 0.3);                       // Fußraum-Teppich
+    add(g, roundBox(0.42, 0.18, 1.0), leather, -0.04, 0.44, 0.1);                  // Mittelkonsole/Tunnel
+    add(g, roundBox(0.36, 0.015, 0.8), suede, -0.04, 0.535, 0.1);                  // Tunnel-Deckel
+    add(g, roundBox(1.84, 0.16, 0.46), leather, 0, 0.8, 0.44);                     // Docs-Oberseite (tief, mehrschichtig)
+    add(g, roundBox(1.84, 0.34, 0.14), trim, 0, 0.6, 0.64);                        // Docs-Front
+    add(g, roundBox(1.8, 0.014, 0.018), red, 0, 0.888, 0.26);                      // Ziernaht
+    add(g, roundBox(0.52, 0.02, 0.26), wood, -0.6, 0.89, 0.42);                    // Ziereinlage Beifahrer
+    add(g, new THREE.SphereGeometry(1, 48, 24), paint, 0, 0.52, 1.5).scale.set(0.9, 0.24, 1.0); // Motorhaube durch Windschutz
     for (const s of [1, -1]) {
-      add(g, roundBox(0.12, 0.5, 1.6), leather, s * 0.94, 0.62, -0.2);               // Türen
-      add(g, roundBox(0.03, 0.04, 0.3), alu, s * 0.87, 0.74, 0);
-      tube(g, V(s * 0.93, 0.84, 0.66), V(s * 0.66, 1.52, -0.02), 0.035, trim);       // A-Säulen
-      add(g, new THREE.TorusGeometry(0.065, 0.018, 10, 24), alu, s * 0.68, 0.86, 0.29); // Lüftungsdüsen
-      add(g, roundBox(0.16, 0.09, 0.07), paint, s * 1.06, 0.93, 0.45);               // Außenspiegel
+      add(g, roundBox(0.1, 0.66, 1.8), leather, s * 0.93, 0.6, -0.15);              // Türkarte
+      add(g, roundBox(0.13, 0.06, 0.6), glove, s * 0.88, 0.76, -0.15);             // Armlehne
+      add(g, roundBox(0.02, 0.06, 0.18), alu, s * 0.9, 0.64, -0.45);               // Türgriff
+      add(g, new THREE.TorusGeometry(0.055, 0.01, 8, 22), trim, s * 0.885, 0.5, 0.12).rotation.y = Math.PI / 2; // Lautsprecher
+      for (let i = 0; i < 3; i++) add(g, roundBox(0.05, 0.012, 0.022), alu, s * 0.87, 0.79, -0.28 + i * 0.055); // Fenster-Schalter
+      add(g, roundBox(0.06, 0.02, 1.5), alu, s * 0.9, 0.28, -0.1);                 // Türschweller
+      tube(g, V(s * 0.9, 0.9, 0.6), V(s * 0.62, 1.54, -0.06), 0.032, trim);        // A-Säule (angedockt)
+      add(g, roundBox(0.36, 0.04, 0.12), suede, s * 0.48, 1.52, 0.66);             // Sonnenblende
+      add(g, roundBox(0.16, 0.09, 0.07), paint, s * 1.04, 0.96, 0.5);              // Außenspiegel
     }
-    tube(g, V(-0.66, 1.52, -0.02), V(0.66, 1.52, -0.02), 0.045, trim);
-    add(g, roundBox(0.3, 0.085, 0.04), alu, 0, 1.43, 0.04);                          // Innenspiegel
+    tube(g, V(-0.62, 1.54, -0.06), V(0.62, 1.54, -0.06), 0.04, trim);             // Dachbogen
+    add(g, roundBox(0.3, 0.085, 0.04), trim, 0, 1.46, 0.2);                         // Innenspiegel am Header
+    add(g, new THREE.CylinderGeometry(0.05, 0.062, 0.26, 12).rotateX(Math.PI / 2 - 0.22), trim, 0.36, 0.83, 0.3); // Lenksäule
+    for (let i = 0; i < (st.shifter === 'h' ? 3 : 2); i++) add(g, roundBox(0.07, 0.11, 0.018), alu, 0.22 + i * 0.12, 0.26, 0.78).rotation.x = -0.5; // Pedale
     // Lenkrad: Form pro Auto (rund / eckig-flach / Yoke)
     const column = new THREE.Group(); column.position.set(0.36, 0.84, 0.17); column.rotation.x = 0.22; g.add(column);
     const wheel = new THREE.Group(); column.add(wheel);
@@ -61,18 +74,17 @@
       add(wheel, new THREE.SphereGeometry(0.012, 10, 8), s > 0 ? red : alu, s * 0.07, -0.035, -0.02);
     }
     const paddles = [1, -1].map(s => add(column, roundBox(0.085, 0.11, 0.012), alu, s * 0.14, 0.02, 0.05));
-    // Mittelkonsole + Wähler je nach Stil
-    add(g, roundBox(0.34, 0.2, 0.9), leather, -0.04, 0.55, 0.05);
-    add(g, roundBox(0.18, 0.012, 0.2), alu, -0.04, 0.655, 0.1);
+    // Mittelkonsole + Wähler je nach Stil (Tunnel kommt schon von der Cabin-Hülle)
     let lever = null;
     if (st.shifter === 'h') {
-      lever = new THREE.Group(); lever.position.set(-0.04, 0.65, 0.1); g.add(lever);
+      lever = new THREE.Group(); lever.position.set(-0.04, 0.62, 0.1); g.add(lever);
       add(lever, new THREE.CylinderGeometry(0.012, 0.018, 0.2, 14), alu, 0, 0.1, 0);
       add(lever, new THREE.SphereGeometry(0.036, 24, 18), trim, 0, 0.21, 0);
+      add(g, new THREE.TorusGeometry(0.045, 0.012, 8, 20), alu, 0.16, 0.545, 0.35).rotation.x = Math.PI / 2; // Cupholder
     }
     for (let i = 0; i < 6; i++) {
-      add(g, new THREE.CylinderGeometry(0.008, 0.008, 0.04, 10), alu, -0.2 + i * 0.065, 0.77, 0.285).rotation.x = -1.2 + (i % 2) * 0.5;
-      add(g, new THREE.SphereGeometry(0.007, 8, 6), new THREE.MeshBasicMaterial({ color: ['#33ff77', '#ffb020', '#3fa8ff'][i % 3] }), -0.2 + i * 0.065, 0.815, 0.29);
+      add(g, new THREE.CylinderGeometry(0.008, 0.008, 0.04, 10), alu, -0.2 + i * 0.065, 0.895, 0.285).rotation.x = -1.2 + (i % 2) * 0.5;
+      add(g, new THREE.SphereGeometry(0.007, 8, 6), new THREE.MeshBasicMaterial({ color: ['#33ff77', '#ffb020', '#3fa8ff'][i % 3] }), -0.2 + i * 0.065, 0.915, 0.29);
     }
     // Instrumente und Bildschirm
     const screen = (w, h, x, y, z) => {
