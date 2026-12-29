@@ -6,7 +6,7 @@
     rrsport: { file: 'models/rrsport.glb', rotY: Math.PI, len: 4.8 },
     r8lms:   { file: 'models/r8lms.glb',   rotY: 0,   len: 4.5 },
     c44:     { file: 'models/c44.glb',     rotY: 0,   len: 4.4 },
-    gtr:     { file: 'models/gtr.glb',     rotY: 0,   len: 4.7, fix: 'gtr' }
+    gtr:     { file: 'models/gtr.glb',     rotY: Math.PI, len: 4.7, fix: 'gtr', wheels: { R: 0.36, w: 0.32, track: 0.88, fz: 1.45, rz: -1.45 } }
   };
   G.MODELS = MODELS;
   G.carModels = {};
@@ -88,7 +88,18 @@
          Extrempunkte unten) und dort synthetische Räder aufsetzen — die Modell-Räder drehen
          nämlich nie (Pivot unbekannt bzw. in der Karosserie eingebaut) */
       const wheelGroups = [];
-      {
+      if (m.wheels) {
+        // explizite Rad-Konfiguration pro Auto (Reifen passend zum Fahrzeug)
+        const W = m.wheels;
+        const tireMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.9 });
+        const rimMat = new THREE.MeshStandardMaterial({ color: 0xb9c0c8, metalness: 1, roughness: 0.3 });
+        for (const sx of [1, -1]) for (const zz of [W.fz, W.rz]) {
+          const wg = new THREE.Group(); wg.name = 'wheelSyn'; wg.position.set(sx * W.track, W.R, zz); holder.add(wg);
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(W.R, W.R, W.w, 26), tireMat); t.rotation.z = Math.PI / 2; wg.add(t);
+          const r = new THREE.Mesh(new THREE.CylinderGeometry(W.R * 0.62, W.R * 0.62, W.w + 0.02, 18), rimMat); r.rotation.z = Math.PI / 2; wg.add(r);
+          wheelGroups.push(wg);
+        }
+      } else {
         root.updateMatrixWorld(true);
         const box2 = new THREE.Box3().setFromObject(root);
         const s2 = new THREE.Vector3(); box2.getSize(s2);
