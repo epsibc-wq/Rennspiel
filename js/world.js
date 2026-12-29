@@ -4,17 +4,17 @@
 /* ---------------- track definitions ---------------- */
 G.TRACKS = [
   {
-    id: 'sonnenring', name: 'SONNENABFAHRT', theme: 'day', width: 18, baseLap: 30000, groundTex: 'EU43lef2.jpg', groundTint: '#a9bf8a',
+    id: 'sonnenring', name: 'SONNENABFAHRT', theme: 'day', width: 18, baseLap: 30000, groundTex: 'EU43lef2.jpg', groundTint: '#a9bf8a', hills: ['#a9bfe0', '#6f8fb8', '#4c8a4a'],
     desc: 'Bergabfahrt als echte Rundstrecke: Zielgerade auf 88 m, Serpentinen talwärts, Haarnadel, Schikane, Talschikane, Gegenaufstieg.',
     pts: [[-60, -200, 88], [-60, -90, 84], [-110, -20, 74], [-170, 40, 62], [-150, 120, 52], [-80, 160, 42], [-10, 140, 32], [30, 90, 24], [10, 30, 18], [60, -30, 12], [130, -60, 6], [190, -110, 0], [150, -180, 0], [60, -210, 0], [-20, -230, 4], [-90, -240, 20], [-160, -220, 44], [-140, -160, 66], [-90, -140, 80]]
   },
   {
-    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000, groundTex: 'EU43stp2.jpg', groundTint: '#4a4a5e',
+    id: 'neonschleife', name: 'NEON-SCHLEIFE', theme: 'night', width: 14, baseLap: 33000, groundTex: 'EU43stp2.jpg', groundTint: '#4a4a5e', hills: ['#2a2a4a', '#1a1a2e', '#0d0d16'],
     desc: 'Enger Stadt-Loop mit Neon-Haarnadel, Schikane und langem Links-Schwung — neue Topologie, neue Rhythmen.',
     pts: [[-240, 0, 0], [-240, 90, 0], [-190, 160, 0], [-110, 190, 0], [-30, 170, 0], [20, 110, 0], [90, 150, 0], [170, 130, 0], [220, 60, 0], [200, -20, 0], [140, -60, 0], [160, -140, 0], [90, -190, 0], [0, -200, 0], [-90, -180, 0], [-170, -140, 0], [-220, -80, 0]]
   },
   {
-    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000, groundTex: 'EU43brk2.jpg', groundTint: '#8a9a6a',
+    id: 'alpenjaeger', name: 'ALPENJÄGER', theme: 'dusk', width: 13, baseLap: 36000, groundTex: 'EU43brk2.jpg', groundTint: '#8a9a6a', hills: ['#7a5aa0', '#5a3a6a', '#3a2440'],
     desc: 'Bergpass-Strecke mit echtem Höhenprofil: Aufstieg, Gratgerade, Haarnadel-Abfahrt bei Sonnenuntergang.',
     pts: [[-250, -20, 0], [-180, -90, 12], [-90, -140, 30], [0, -160, 50], [80, -130, 66], [150, -70, 72], [200, 0, 64], [230, 80, 44], [170, 140, 22], [90, 170, 6], [10, 150, 0], [-70, 170, 0], [-150, 140, 0], [-220, 80, 0]]
   }

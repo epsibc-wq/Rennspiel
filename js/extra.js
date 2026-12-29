@@ -21,7 +21,7 @@
       g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
     }
-    def.hills.forEach((col, l) => {
+    (def.hills || []).forEach((col, l) => {
       const base = 250 + l * 80, ph = [rand(0, 6), rand(0, 6), rand(0, 6), rand(0, 6)];
       const ridge = x => {
         const a = x / 4096 * TAU;
