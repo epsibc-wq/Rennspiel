@@ -236,13 +236,13 @@ const Race = {
     let vLat = car.vx * rx + car.vz * rz;
     // engine / brake
     let acc = 0;
-    if (inp.thr > 0) acc += s.accel * inp.thr * (1 - clamp(Math.max(vLong, 0) / s.top, 0, 1) * 0.92);
+    if (inp.thr > 0) acc += s.accel * inp.thr * (1 - clamp(Math.max(vLong, 0) / s.top, 0, 1) ** 2 * 0.985);
     if (inp.brk > 0) {
       if (vLong > 0.6) acc -= s.brake * inp.brk;
       else acc -= s.accel * 0.45 * inp.brk; // rückwärts
     }
-    // drag + rolling
-    acc -= vLong * Math.abs(vLong) * 0.0011 + vLong * 0.03;
+    // drag + rolling: so abgestimmt, dass das Auto die stats.top tatsächlich erreicht
+    acc -= vLong * Math.abs(vLong) * 0.00012 + vLong * 0.004;
     // offroad
     const td = this.track;
     const near = td.nearest ? td.nearest(car.x, car.z) : null;
