@@ -35,7 +35,7 @@
     const g = new THREE.Group();
     const trunkGeo = new THREE.CylinderGeometry(0.16, 0.34, 3.6, 8, 1);
     trunkGeo.translate(0, 1.8, 0);
-    const barkMat = new THREE.MeshStandardMaterial({ map: barkTex, bumpMap: barkTex, bumpScale: 0.06, roughness: 0.9 });
+    const barkMat = PBR.mat('bark_brown_01', { rx: 3, ry: 1, rough: 0.9, ns: 1 });
     const trunk = new THREE.Mesh(trunkGeo, barkMat);
     g.add(trunk);
     const leafGeo = new THREE.PlaneGeometry(3.4, 3.4);
@@ -135,9 +135,7 @@
     if (def.id === 'bergpass') {
       // Die Berge bilden die Strecke: Grat-Wände + Tunnelbohrung als billige prozedurale Felsen
       // (keine 188k-Dreieck-Klone — das sprengt den Speicher), mit Nutzer-Stein-Textur
-      const st = new THREE.TextureLoader().load('textures/EU43stp1.jpg');
-      st.wrapS = st.wrapT = THREE.RepeatWrapping; st.repeat.set(3, 2); st.encoding = THREE.sRGBEncoding;
-      const rockMat = new THREE.MeshStandardMaterial({ color: 0xc2ccd8, map: st, roughness: 0.95, flatShading: true });
+      const rockMat = PBR.mat('aerial_rocks_01', { rx: 4, ry: 4, rough: 0.95, ns: 1.2, color: 0xc2ccd8 });
       const mkRock = (r, h, seed) => {
         const g = new THREE.CylinderGeometry(r * 0.5, r, h, 9, 3);
         const p = g.attributes.position;

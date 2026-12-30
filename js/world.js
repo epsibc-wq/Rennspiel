@@ -165,27 +165,30 @@ const World = {
     this.trackData = data;
     const grp = this.trackGroup;
 
-    /* ground */
+    /* ground — echte CC0-PBR-Bodentextur (Poly Haven, wie Scandinavian Flick), pro Strecken-Thema */
+    const groundName = def.map === 'winter' ? 'snow_02' : (def.map === 'herbst' ? 'forest_ground_05' : 'grass_ground');
     const ground = new THREE.Mesh(
       new THREE.CircleGeometry(1800, 48),
-      new THREE.MeshStandardMaterial({ color: th.ground, roughness: 1, metalness: 0 })
+      PBR.mat(groundName, { rx: 420, ry: 420, rough: 1, ns: 1 })
     );
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.08;
     ground.receiveShadow = true;
     ground.name = 'ground';
     grp.add(ground);
 
-    /* road */
-    const roadTex = this.makeRoadTexture(def, th);
-    this.roadMat = new THREE.MeshStandardMaterial({
-      map: roadTex, roughness: th.roadRough, metalness: th.roadMetal,
-      envMapIntensity: th.reflStrength > 0.3 ? 1.4 : 0.7
-    });
+    /* road — echte CC0-Asphalt-PBR (Poly Haven) + Markings-Overlay */
+    this.roadMat = PBR.mat('asphalt_04', { rx: 5, ry: 2, rough: th.roadRough, metal: th.roadMetal, ns: 1 });
+    this.roadMat.envMapIntensity = th.reflStrength > 0.3 ? 1.4 : 0.7;
     this.injectReflection(this.roadMat);
-    const road = new THREE.Mesh(this.makeRoadGeometry(data), this.roadMat);
+    const roadGeom = this.makeRoadGeometry(data);
+    const road = new THREE.Mesh(roadGeom, this.roadMat);
     road.receiveShadow = true;
     road.name = 'road';
     grp.add(road);
+    const marks = new THREE.Mesh(roadGeom, this.makeRoadMarkings(th));
+    marks.position.y = 0.02;
+    marks.name = 'roadmarks';
+    grp.add(marks);
 
     /* start line */
     const startTex = this.makeCheckerTexture();
@@ -279,29 +282,23 @@ const World = {
     return { def, N, P, T, S, K, total, at, distToTrack, grid, bbox, halfW: def.width / 2 };
   },
 
-  makeRoadTexture(def, th) {
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 256;
+  makeRoadMarkings(th) {
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 512;
     const c = cv.getContext('2d');
     const night = th === THEMES.night;
-    c.fillStyle = night ? '#15151d' : '#26262b';
-    c.fillRect(0, 0, 256, 256);
-    // asphalt noise
-    for (let i = 0; i < 2600; i++) {
-      const v = Math.random();
-      c.fillStyle = 'rgba(' + (v * 40 + 20 | 0) + ',' + (v * 40 + 20 | 0) + ',' + (v * 46 + 24 | 0) + ',' + (0.25 + Math.random() * 0.3) + ')';
-      c.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-    }
-    // edge lines
+    c.clearRect(0, 0, 128, 512);
+    // Edge-Lines (an den Fahrbahn-Rändern, u 0..1 über die Breite)
     c.fillStyle = night ? 'rgba(0,224,255,0.75)' : 'rgba(240,240,240,0.85)';
-    c.fillRect(6, 0, 5, 256); c.fillRect(245, 0, 5, 256);
-    // center dashes
-    c.fillStyle = 'rgba(255,210,60,0.8)';
-    for (let y = 0; y < 256; y += 64) c.fillRect(125, y, 6, 34);
+    c.fillRect(0, 0, 4, 512); c.fillRect(124, 0, 4, 512);
+    // Mittelstriche
+    c.fillStyle = night ? 'rgba(255,45,120,0.8)' : 'rgba(255,210,60,0.8)';
+    for (let y = 0; y < 512; y += 128) c.fillRect(60, y, 8, 68);
     const tex = new THREE.CanvasTexture(cv);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
     tex.encoding = THREE.sRGBEncoding;
-    tex.anisotropy = 4;
-    return tex;
+    tex.anisotropy = 8;
+    return new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.85, metalness: 0 });
   },
   makeCheckerTexture() {
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32;
