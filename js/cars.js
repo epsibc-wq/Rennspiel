@@ -64,6 +64,12 @@
       model: { kind: 'glb', src: 'models/c44.glb', body: '#101418', accent: '#00e08a' },
       desc: 'Aus der LMS-Werkshütte. Hybridwut in Heimspiel-Qualität.'
     },
+    {
+      id: 'z350', name: 'Nissan 350Z', tier: 2, price: 14000,
+      stats: { power: 0.78, grip: 0.74, top: 0.76, brake: 0.74, weight: 0.42, handling: 0.74 },
+      model: { kind: 'glb', src: 'models/350z.glb?v=16', body: '#b8bcc4', accent: '#ff6a00' },
+      desc: 'FR-Herz der 2000er: VQ-Triebwerk, hydlicher Charakter, null Assenz.'
+    },
   ];
 
   const TIERS = ['Start', 'Sport', 'Super', 'Legendär'];

@@ -40,6 +40,7 @@
     boot() {
       const canvas = $('#gl');
       window.G.World.init(canvas);
+      window.G.World.loadTrees().catch(() => {});
       window.G.FX.init(window.G.World.renderer);
       window.G.Input.init();
       window.G.UI.init();

@@ -16,6 +16,7 @@
     scene: null, camera: null, renderer: null,
     chunks: [], chunkCount: 12,
     skyGroup: null, sun: null, hemi: null, ambient: null,
+    treeCache: {}, swayU: { value: 0 }, treesReady: false,
     startLights: null,
     reflector: null, reflectRT: null, reflectCam: null,
     envRT: null,
@@ -188,6 +189,48 @@
       this.terrainCenter = { x: cx, z: cz };
     },
 
+    /* ---------- User-Trees (trees9-Paket): 8 GLB-Varianten laden + Wind-Sway ---------- */
+    loadTrees() {
+      const names = ['Oak_Leav', 'Walnut_L', 'Sonnerat', 'Mossy_Tr', 'Bark___1', 'Bark___S', 'Bark___0', 'Bottom_T'];
+      const Loader = window.GLTFLoader || (window.THREE && THREE.GLTFLoader);
+      if (!Loader) return Promise.resolve();
+      const loader = new Loader();
+      const jobs = names.map(n => new Promise(res => {
+        loader.load('assets/trees/' + n + '.glb', (gltf) => {
+          const root = gltf.scene || gltf;
+          root.traverse(o => {
+            if (o.isMesh && !this.treeCache[n]) {
+              const geo = o.geometry;
+              geo.computeBoundingBox();
+              const bb = geo.boundingBox;
+              const h = Math.max(0.5, bb.max.y - bb.min.y);
+              const mat = o.material;
+              mat.side = THREE.DoubleSide;
+              // Wind-Sway: Biegung wächst mit Höhe²; geteilter Uniform (updateChunks tickert ihn)
+              const swayU = this.swayU;
+              mat.onBeforeCompile = (sh) => {
+                sh.uniforms.uTime = swayU;
+                sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace(
+                  '#include <begin_vertex>',
+                  '#include <begin_vertex>\n' +
+                  '#ifdef USE_INSTANCING\n' +
+                  '  vec4 wI = modelMatrix * instanceMatrix * vec4(transformed, 1.0);\n' +
+                  '  float hf = clamp(wI.y / ' + h.toFixed(2) + ', 0.0, 1.0); hf *= hf;\n' +
+                  '  transformed.x += (sin(uTime * 1.5 + wI.z * 0.07) * 0.09 + sin(uTime * 2.7 + wI.x * 0.05) * 0.05) * hf;\n' +
+                  '  transformed.z += (cos(uTime * 1.3 + wI.x * 0.06) * 0.07) * hf;\n' +
+                  '#endif'
+                );
+              };
+              mat.customProgramCacheKey = () => 'treesway' + h.toFixed(2);
+              this.treeCache[n] = { geo, mat, h, minY: bb.min.y };
+            }
+          });
+          res();
+        }, undefined, () => res());
+      }));
+      return Promise.all(jobs).then(() => { this.treesReady = true; });
+    },
+
     /* ---------- Strecken-Chunks bauen (Road + Barrieren + Deko) ---------- */
     buildTrackChunks(track) {
       // alteChunks entfernen
@@ -265,11 +308,13 @@
         const inst = new THREE.InstancedMesh(geo, mat, count);
         let k = 0;
         for (let i = 0; i < count; i++) {
+          m4.identity();
           const ok = place(i, k);
-          if (ok) k++;
+          if (ok) { inst.setMatrixAt(k, m4); k++; }
         }
         inst.count = k;
         inst.instanceMatrix.needsUpdate = true;
+        inst.frustumCulled = false; // Bounding-Sphere der InstancedMesh sitzt auf Objekt-Ursprung → sonst wird das ganze Mesh gecullt
         inst.castShadow = G.settings.shadows;
         grp.add(inst);
         return inst;
@@ -277,7 +322,35 @@
 
       // Bäume: pine/spruce/palm — gestreut seitlich der Strecke ( Korridor 12..120m )
       const treeKind = def.deco.trees;
-      if (treeKind && treeKind !== 'none') {
+      const THEME_TREES = {
+        grass: ['Oak_Leav', 'Walnut_L', 'Sonnerat'],
+        snow: ['Mossy_Tr', 'Bark___1'],
+        rock: ['Bark___S', 'Bottom_T'],
+        wet: ['Bark___0', 'Sonnerat'],
+      };
+      const wantTrees = THEME_TREES[def.theme] || THEME_TREES.grass;
+      const haveGLB = this.treesReady && wantTrees.some(n => this.treeCache[n]);
+      if (haveGLB) {
+        for (const name of wantTrees) {
+          const t = this.treeCache[name];
+          if (!t) continue;
+          const count = Math.max(6, Math.round((i1 - i0) * 0.10));
+          const inst = instances(t.geo, t.mat, count, (i, k) => {
+            const sIdx = (i0 + Math.floor(rng() * (i1 - i0))) % track.N;
+            const smp = track.samples[sIdx];
+            const side = rng() < 0.5 ? -1 : 1;
+            const dist = 12 + rng() * 80;
+            const x = smp.p.x + smp.n.x * side * dist + (rng() - 0.5) * 6;
+            const z = smp.p.z + smp.n.z * side * dist + (rng() - 0.5) * 6;
+            const y = this.groundHeightAt(track, x, z);
+            const s = (4.5 + rng() * 9) / t.h;   // Zielhöhe 4.5–13.5 m
+            q.setFromAxisAngle(up, rng() * TAU);
+            m4.compose(v.set(x, y - t.minY * s, z), q, sc.set(s, s, s));
+            return true;
+          });
+          if (inst) inst.frustumCulled = false;
+        }
+      } else if (treeKind && treeKind !== 'none') {
         let trunkGeo, crownGeo, trunkMat, crownMat;
         if (treeKind === 'palm') {
           trunkGeo = new THREE.CylinderGeometry(0.18, 0.3, 5, 6);
@@ -489,6 +562,7 @@
 
     /* ---------- Chunk-Visibility nach Spielerposition (FPS-Chunking) ---------- */
     updateChunks(playerPos, track) {
+      this.swayU.value = performance.now() * 0.001;
       if (!this.chunks.length) return;
       const CC = this.chunks.length;
       const per = track.N / CC;
