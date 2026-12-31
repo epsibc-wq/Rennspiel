@@ -1,0 +1,389 @@
+{
+ "img014": {
+  "idx": 14,
+  "file": "textures/sf/img014.webp",
+  "dim": [
+   2048,
+   2688
+  ],
+  "bytes": 597644
+ },
+ "img015": {
+  "idx": 15,
+  "file": "textures/sf/img015.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 586948
+ },
+ "img016": {
+  "idx": 16,
+  "file": "textures/sf/img016.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 555030
+ },
+ "img018": {
+  "idx": 18,
+  "file": "textures/sf/img018.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 530478
+ },
+ "img019": {
+  "idx": 19,
+  "file": "textures/sf/img019.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 514300
+ },
+ "img021": {
+  "idx": 21,
+  "file": "textures/sf/img021.webp",
+  "dim": [
+   2112,
+   1536
+  ],
+  "bytes": 490826
+ },
+ "img022": {
+  "idx": 22,
+  "file": "textures/sf/img022.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 481166
+ },
+ "img023": {
+  "idx": 23,
+  "file": "textures/sf/img023.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 448944
+ },
+ "img024": {
+  "idx": 24,
+  "file": "textures/sf/img024.webp",
+  "dim": [
+   1088,
+   1536
+  ],
+  "bytes": 441672
+ },
+ "img025": {
+  "idx": 25,
+  "file": "textures/sf/img025.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 400202
+ },
+ "img027": {
+  "idx": 27,
+  "file": "textures/sf/img027.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 394594
+ },
+ "img028": {
+  "idx": 28,
+  "file": "textures/sf/img028.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 375118
+ },
+ "img029": {
+  "idx": 29,
+  "file": "textures/sf/img029.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 363470
+ },
+ "img030": {
+  "idx": 30,
+  "file": "textures/sf/img030.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 350118
+ },
+ "img031": {
+  "idx": 31,
+  "file": "textures/sf/img031.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 339298
+ },
+ "img032": {
+  "idx": 32,
+  "file": "textures/sf/img032.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 332966
+ },
+ "img033": {
+  "idx": 33,
+  "file": "textures/sf/img033.webp",
+  "dim": [
+   1664,
+   1536
+  ],
+  "bytes": 326810
+ },
+ "img034": {
+  "idx": 34,
+  "file": "textures/sf/img034.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 321390
+ },
+ "img036": {
+  "idx": 36,
+  "file": "textures/sf/img036.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 311086
+ },
+ "img037": {
+  "idx": 37,
+  "file": "textures/sf/img037.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 306260
+ },
+ "img039": {
+  "idx": 39,
+  "file": "textures/sf/img039.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 293622
+ },
+ "img041": {
+  "idx": 41,
+  "file": "textures/sf/img041.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 277094
+ },
+ "img043": {
+  "idx": 43,
+  "file": "textures/sf/img043.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 273206
+ },
+ "img044": {
+  "idx": 44,
+  "file": "textures/sf/img044.webp",
+  "dim": [
+   1152,
+   1536
+  ],
+  "bytes": 268132
+ },
+ "img046": {
+  "idx": 46,
+  "file": "textures/sf/img046.webp",
+  "dim": [
+   1664,
+   1536
+  ],
+  "bytes": 256678
+ },
+ "img049": {
+  "idx": 49,
+  "file": "textures/sf/img049.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 212286
+ },
+ "img050": {
+  "idx": 50,
+  "file": "textures/sf/img050.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 199562
+ },
+ "img051": {
+  "idx": 51,
+  "file": "textures/sf/img051.webp",
+  "dim": [
+   1024,
+   1344
+  ],
+  "bytes": 191528
+ },
+ "img054": {
+  "idx": 54,
+  "file": "textures/sf/img054.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 124260
+ },
+ "img055": {
+  "idx": 55,
+  "file": "textures/sf/img055.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 94822
+ },
+ "img057": {
+  "idx": 57,
+  "file": "textures/sf/img057.webp",
+  "dim": [
+   2048,
+   576
+  ],
+  "bytes": 79688
+ },
+ "img059": {
+  "idx": 59,
+  "file": "textures/sf/img059.webp",
+  "dim": [
+   1056,
+   768
+  ],
+  "bytes": 64400
+ },
+ "img060": {
+  "idx": 60,
+  "file": "textures/sf/img060.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 61926
+ },
+ "img064": {
+  "idx": 64,
+  "file": "textures/sf/img064.webp",
+  "dim": [
+   2048,
+   576
+  ],
+  "bytes": 52484
+ },
+ "img065": {
+  "idx": 65,
+  "file": "textures/sf/img065.webp",
+  "dim": [
+   544,
+   768
+  ],
+  "bytes": 45196
+ },
+ "img066": {
+  "idx": 66,
+  "file": "textures/sf/img066.webp",
+  "dim": [
+   512,
+   512
+  ],
+  "bytes": 44052
+ },
+ "img067": {
+  "idx": 67,
+  "file": "textures/sf/img067.webp",
+  "dim": [
+   832,
+   768
+  ],
+  "bytes": 42728
+ },
+ "img068": {
+  "idx": 68,
+  "file": "textures/sf/img068.webp",
+  "dim": [
+   576,
+   768
+  ],
+  "bytes": 40910
+ },
+ "img069": {
+  "idx": 69,
+  "file": "textures/sf/img069.webp",
+  "dim": [
+   832,
+   768
+  ],
+  "bytes": 39344
+ },
+ "img070": {
+  "idx": 70,
+  "file": "textures/sf/img070.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 37268
+ },
+ "img071": {
+  "idx": 71,
+  "file": "textures/sf/img071.webp",
+  "dim": [
+   512,
+   512
+  ],
+  "bytes": 31400
+ },
+ "img073": {
+  "idx": 73,
+  "file": "textures/sf/img073.webp",
+  "dim": [
+   1024,
+   1024
+  ],
+  "bytes": 27224
+ },
+ "img074": {
+  "idx": 74,
+  "file": "textures/sf/img074.webp",
+  "dim": [
+   2048,
+   576
+  ],
+  "bytes": 25462
+ }
+}

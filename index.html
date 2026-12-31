@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐴 RENNSPIEL — made by epsimc</title>
+<meta name="author" content="epsimc">
+<meta name="description" content="Browser-Rennspiel: PBR, planare Spiegelungen, Bots, Multiplayer, Controller-Support. made by epsimc">
+<link rel="stylesheet" href="css/style.css?v=12">
+<script>
+window.__errs = [];
+window.addEventListener('error', function(e){ window.__errs.push((e.message||'?')+' @ '+(e.filename||'?').split('/').slice(-1)[0]+':'+e.lineno); });
+window.addEventListener('unhandledrejection', function(e){ window.__errs.push('promise: '+((e.reason&&e.reason.message)||e.reason)); });
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ===== BOOT ===== -->
+<section id="scr-boot" class="screen">
+  <div class="boot-box">
+    <div class="boot-logo">RENNSPIEL</div>
+    <div class="boot-bar"><div id="boot-fill"></div></div>
+    <div id="boot-msg">Starte Engine…</div>
+    <div class="boot-credit">made by epsimc</div>
+  </div>
+</section>
+
+<!-- ===== HAUPTMENÜ ===== -->
+<section id="scr-main" class="screen menu" hidden>
+  <div class="menu-panel">
+    <h1 class="game-title">RENNSPIEL</h1>
+    <div class="profile-row">
+      <input id="inp-name" type="text" maxlength="16" placeholder="Dein Name">
+      <span class="chip">🏆 <b id="chip-wins">0</b></span>
+      <span class="chip">🏁 <b id="chip-races">0</b></span>
+      <span class="chip">💰 <b id="chip-credits">0</b></span>
+    </div>
+    <nav class="menu-nav">
+      <button id="btn-sp" class="menu-btn primary">SINGLEPLAYER <small>gegen Bots</small></button>
+      <button id="btn-mp" class="menu-btn">MULTIPLAYER <small>mit Freunden</small></button>
+      <button id="btn-garage" class="menu-btn">GARAGE <small>Auto bauen & kaufen</small></button>
+      <button id="btn-tracks" class="menu-btn">STRECKEN <small>5 Bahnen</small></button>
+      <button id="btn-settings" class="menu-btn">EINSTELLUNGEN <small>Graphik · Ton · Steuerung</small></button>
+    </nav>
+    <div class="menu-foot">
+      <span id="gp-status">🎮 Controller: verbunden? drücke eine Taste</span>
+      <span class="credit">made by epsimc</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SINGLEPLAYER-Setup ===== -->
+<section id="scr-sp" class="screen panel-screen" hidden>
+  <div class="panel">
+    <h2>Singleplayer</h2>
+    <div class="row"><label>Strecke</label><select id="sp-track"></select></div>
+    <div class="row"><label>Runden</label><select id="sp-laps"></select></div>
+    <div class="row"><label>Bots</label><select id="sp-bots"></select></div>
+    <div class="row"><label>Bot-Stärke</label><select id="sp-skill"></select></div>
+    <div class="row btn-row">
+      <button id="sp-start" class="menu-btn primary">LOS!</button>
+      <button class="menu-btn back-x">Zurück</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MULTIPLAYER ===== -->
+<section id="scr-mp" class="screen panel-screen" hidden>
+  <div class="panel">
+    <h2>Multiplayer</h2>
+    <p class="hint">Host erstellt einen Raum-Code. Freunde geben ihn ein. Das Rennen startet automatisch, sobald der zweite Spieler da ist.</p>
+    <div class="row"><label>Strecke</label><select id="mp-track"></select></div>
+    <div class="row"><label>Runden</label><select id="mp-laps"></select></div>
+    <div class="row"><label>Bots im Spiel</label><select id="mp-bots"></select></div>
+    <div class="row"><label>Bot-Stärke</label><select id="mp-skill"></select></div>
+    <div class="row btn-row">
+      <button id="mp-host" class="menu-btn primary">RAUM ERSTELLEN</button>
+    </div>
+    <hr>
+    <div class="row join-row">
+      <input id="mp-code-input" type="text" maxlength="4" placeholder="CODE">
+      <button id="mp-join" class="menu-btn">BEITRETEN</button>
+    </div>
+    <div class="row btn-row"><button class="menu-btn back-x">Zurück</button></div>
+  </div>
+</section>
+
+<!-- ===== WARTEBILDSCHIRM ===== -->
+<section id="scr-wait" class="screen panel-screen" hidden>
+  <div class="panel wait-panel">
+    <h2>Warteraum</h2>
+    <div class="room-code" id="mp-code-shown">----</div>
+    <div id="mp-players"></div>
+    <div id="mp-status" class="status">Warte auf Spieler…</div>
+    <div class="wait-anim"><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<!-- ===== GARAGE ===== -->
+<section id="scr-garage" class="screen panel-screen wide" hidden>
+  <div class="panel">
+    <h2>Garage <span id="garage-credits" class="credits-chip">0 CR</span></h2>
+    <div id="car-list" class="car-grid"></div>
+    <div class="garage-preview">
+      <div id="garage-carname">—</div>
+      <div id="garage-cardesc" class="hint"></div>
+      <button id="garage-done" class="menu-btn primary">FERTIG</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STRECKEN ===== -->
+<section id="scr-tracks" class="screen panel-screen" hidden>
+  <div class="panel">
+    <h2>Strecken</h2>
+    <div id="track-list" class="track-grid"></div>
+    <div class="row btn-row"><button id="tracks-done" class="menu-btn back-x">Zurück</button></div>
+  </div>
+</section>
+
+<!-- ===== EINSTELLUNGEN ===== -->
+<section id="scr-settings" class="screen panel-screen" hidden>
+  <div class="panel settings-panel">
+    <h2>Einstellungen</h2>
+    <div class="set-group">
+      <h3>Graphik</h3>
+      <div class="row"><label>Qualität</label><select id="set-quality"><option value="niedrig">Niedrig</option><option value="mittel">Mittel</option><option value="hoch">Hoch</option></select></div>
+      <div class="row"><label>Planare Spiegelungen</label><input type="checkbox" id="set-reflect"></div>
+      <div class="row"><label>Schatten</label><input type="checkbox" id="set-shadows"></div>
+      <div class="row"><label>Bloom (leuchtend)</label><input type="checkbox" id="set-bloom"></div>
+      <div class="row"><label>Motion Blur</label><input type="checkbox" id="set-blur"></div>
+      <div class="row"><label>Color Grading</label><select id="set-grading"><option value="kalt">Kalt (Skandinavisch)</option><option value="warm">Warm</option><option value="neon">Neon</option><option value="neutral">Neutral</option></select></div>
+      <div class="row"><label>Nebel <span id="set-fog-val"></span></label><input type="range" id="set-fog-density" min="0" max="100"></div>
+      <div class="row"><label>Sichtfeld <span id="set-fov-val"></span></label><input type="range" id="set-fov" min="50" max="100"></div>
+    </div>
+    <div class="set-group">
+      <h3>Ton</h3>
+      <div class="row"><label>Lautstärke <span id="set-volume-val"></span></label><input type="range" id="set-volume" min="0" max="100"></div>
+      <div class="row"><label>Motor-Sound</label><input type="checkbox" id="set-engine"></div>
+    </div>
+    <div class="set-group">
+      <h3>Steuerung</h3>
+      <div class="row"><label>Lenk-Empfindlichkeit <span id="set-sensitivity-val"></span></label><input type="range" id="set-sensitivity" min="40" max="200"></div>
+      <div class="row"><label>Kamera-Shake</label><input type="checkbox" id="set-shake"></div>
+      <div class="row"><label>Minimap</label><input type="checkbox" id="set-minimap"></div>
+    </div>
+    <div class="row btn-row"><button id="settings-done" class="menu-btn primary">SPEICHERN & ZURÜCK</button></div>
+  </div>
+</section>
+
+<!-- ===== ERGEBNIS ===== -->
+<section id="scr-results" class="screen panel-screen" hidden>
+  <div class="panel">
+    <h2 id="res-title">Ergebnis</h2>
+    <div id="res-table"></div>
+    <div id="res-rewards"></div>
+    <div class="row btn-row">
+      <button id="res-again" class="menu-btn primary">NOCHMAL</button>
+      <button id="res-garage" class="menu-btn">GARAGE</button>
+      <button id="res-menu" class="menu-btn">MENÜ</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HUD ===== -->
+<div id="hud" hidden>
+  <div id="hud-top">
+    <span class="hud-chip">RUNDE <b id="hud-lap">-</b></span>
+    <span class="hud-chip">POS <b id="hud-pos">-</b></span>
+    <span class="hud-chip">ZEIT <b id="hud-time">--:--</b></span>
+    <span class="hud-chip">BEST <b id="hud-best">--</b></span>
+  </div>
+  <div id="hud-bottom">
+    <div id="hud-speed"><b id="hud-speed-val">0</b><small>km/h</small></div>
+    <canvas id="minimap" width="180" height="180"></canvas>
+  </div>
+  <div id="countdown" hidden><span id="countdown-text">3</span></div>
+</div>
+
+<div id="touch-controls"></div>
+<div id="toast"></div>
+
+<!-- Module: Reihenfolge ist wichtig -->
+<script src="js/vendor/three.min.js?v=12"></script>
+<script src="js/vendor/BGU.global.js?v=12"></script>
+<script src="js/vendor/DRACOLoader.global.js?v=12"></script>
+<script src="js/vendor/GLTFLoader.global.js?v=12"></script>
+<script src="js/util.js?v=12"></script>
+<script src="js/textures.js?v=12"></script>
+<script src="js/cars.js?v=12"></script>
+<script src="js/tracks.js?v=12"></script>
+<script src="js/world.js?v=12"></script>
+<script src="js/physics.js?v=12"></script>
+<script src="js/fx.js?v=12"></script>
+<script src="js/input.js?v=12"></script>
+<script src="js/audio.js?v=12"></script>
+<script src="js/net.js?v=12"></script>
+<script src="js/race.js?v=12"></script>
+<script src="js/ui.js?v=12"></script>
+<script src="js/mp.js?v=12"></script>
+<script src="js/main.js?v=12"></script>
+</body>
+</html>
