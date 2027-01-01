@@ -244,6 +244,7 @@
         // Road
         const geo = window.G.buildRoadGeometry(track, i, CC);
         const road = new THREE.Mesh(geo, roadMat);
+        if (i === 0) this._road0 = road;
         road.receiveShadow = true;
         road.name = 'road';
         grp.add(road);
@@ -256,6 +257,7 @@
         this.scene.add(grp);
         this.chunks.push(grp);
       }
+      if ((track.def.theme === 'wet' || track.def.theme === 'ice') && G.settings.reflect) this.setupReflector(this._road0);
       this.buildTerrain(track);
       this.buildStartLights(track);
     },
@@ -630,9 +632,12 @@
       rc.updateMatrixWorld();
       // chunks ausblenden die reflektiert werden sollen? nein — alles reflektieren außer Himmel unten
       const oldTarget = this.renderer.getRenderTarget();
+      const roadVis = this.reflector ? this.reflector.visible : true;
+      if (this.reflector) this.reflector.visible = false; // nasse Fahrbahn nicht selbst spiegeln
       this.renderer.setRenderTarget(this.reflectRT);
       this.renderer.render(scene, rc);
       this.renderer.setRenderTarget(oldTarget);
+      if (this.reflector) this.reflector.visible = roadVis;
       this._reflectMat.uniforms && this._reflectMat.uniforms.tReflect && (this._reflectMat.uniforms.tReflect.value = this.reflectRT.texture);
     },
 

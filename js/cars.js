@@ -17,9 +17,9 @@
   */
   const CARS = [
     {
-      id: 'start', name: 'Vesper RS', tier: 0, price: 0,
+      id: 'start', name: 'Nissan 350Z', tier: 0, price: 0,
       stats: { power: 0.55, grip: 0.5, top: 0.5, brake: 0.5, weight: 0.5, handling: 0.55 },
-      model: { kind: 'proc', body: '#c8ccd4', accent: '#ff6a00' },
+      model: { kind: 'glb', src: 'models/350z.glb?v=18', low: 'models/350z.glb?v=18', body: '#b8bcc4', accent: '#ff6a00' },
       desc: 'Solider Hecktriebler. Ehrlich, verschiebbar, verzeiht wenig — aber alles.'
     },
     {
@@ -31,7 +31,7 @@
     {
       id: 'tarn', name: 'Törn Rallia', tier: 1, price: 6500,
       stats: { power: 0.72, grip: 0.52, top: 0.6, brake: 0.55, weight: 0.62, handling: 0.5 },
-      model: { kind: 'glb', src: 'models-sf/car_tarn_detail.glb', low: 'models-sf/car_tarn.glb', body: '#b23a1f', accent: '#ffb36a' },
+      model: { kind: 'glb', src: 'models/rrsport.glb?v=17', low: 'models/rrsport.glb?v=17', body: '#b23a1f', accent: '#ffb36a' },
       desc: 'Schwergewicht mit Rallye-Blut. Breakt spät, driftet lange.'
     },
     {
@@ -65,9 +65,9 @@
       desc: 'Aus der LMS-Werkshütte. Hybridwut in Heimspiel-Qualität.'
     },
     {
-      id: 'z350', name: 'Nissan 350Z', tier: 2, price: 14000,
+      id: 'z350', name: '350Z Track Edition', tier: 2, price: 14000,
       stats: { power: 0.78, grip: 0.74, top: 0.76, brake: 0.74, weight: 0.42, handling: 0.74 },
-      model: { kind: 'glb', src: 'models/350z.glb?v=16', body: '#b8bcc4', accent: '#ff6a00' },
+      model: { kind: 'glb', src: 'models/350z.glb?v=18', body: '#1a1a22', accent: '#ff6a00' },
       desc: 'FR-Herz der 2000er: VQ-Triebwerk, hydlicher Charakter, null Assenz.'
     },
   ];

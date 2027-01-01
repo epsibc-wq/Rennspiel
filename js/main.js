@@ -124,6 +124,7 @@
           steps++;
         }
         if (steps >= 8) this.acc = 0;
+        if (window.G.World.reflectRT) window.G.World.renderReflection(window.G.World.camera, window.G.World.scene);
         this.renderFrame(dt);
       } catch (e) {
         console.error('frame error', e);

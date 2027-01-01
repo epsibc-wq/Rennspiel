@@ -83,6 +83,27 @@
       this.updatePlaces();
     }
 
+    /* Car-vs-Car: simpler Push-Apart, damit Autos nicht ineinander tunnaeln */
+    collideCars() {
+      const es = this.entries;
+      const R = 3.4;
+      for (let i = 0; i < es.length; i++) {
+        for (let j = i + 1; j < es.length; j++) {
+          const a = es[i].state, b = es[j].state;
+          const dx = b.x - a.x, dz = b.z - a.z;
+          const d2 = dx * dx + dz * dz;
+          if (d2 > 1e-6 && d2 < R * R) {
+            const d = Math.sqrt(d2);
+            const push = (R - d) * 0.5;
+            const nx = dx / d, nz = dz / d;
+            a.x -= nx * push; a.z -= nz * push;
+            b.x += nx * push; b.z += nz * push;
+            a.vx *= 0.985; a.vz *= 0.985; b.vx *= 0.985; b.vz *= 0.985;
+          }
+        }
+      }
+    }
+
     syncMesh(e) {
       if (!e.mesh) return;
       const st = e.state;
@@ -274,6 +295,7 @@
         st.lastS = st.s;
         this.syncMesh(e);
       }
+      this.collideCars();
       this.updatePlaces();
 
       // Items (party)
